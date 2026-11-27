@@ -1,0 +1,69 @@
+project:
+  name: "MedLite-CRC-ONNX-INT8-Benchmark"
+  description: "Matched-runtime ONNX export, static QDQ INT8 calibration, latency benchmark, and CRC-VAL-HE-7K evaluation"
+  seed: 42
+
+data:
+  calib_train_dir: "data/NCT-CRC-HE-100K"
+  calib_val_split_ratio: 0.2
+  calib_samples: 500
+  calib_seed: 42
+  eval_dir: "data/CRC-VAL-HE-7K"
+  image_size: 224
+  num_classes: 9
+  use_foreground_masking: false
+  normalize_mean: [0.7406, 0.5331, 0.7059]
+  normalize_std: [0.1651, 0.2174, 0.1574]
+
+onnx:
+  opset_version: 18
+  do_constant_folding: true
+  dynamo: true
+  quant_format: "QDQ"
+  weight_type: "QInt8"
+  activation_type: "QUInt8"
+
+benchmark:
+  provider: "CPUExecutionProvider"
+  intra_op_num_threads: 1
+  inter_op_num_threads: 1
+  execution_mode: "ORT_SEQUENTIAL"
+  batch_size: 1
+  warmup_runs: 50
+  timed_runs: 500
+
+models:
+  - label: "MedLite-CRC (KD Seed 42)"
+    name: "MedLiteCRC"
+    params_m: 0.482
+    config: "configs/kd_mobilenet_teacher.yaml"
+    checkpoint: "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+  - label: "MobileNetV3-Small"
+    name: "MobileNetV3Small"
+    params_m: 1.530
+    config: "configs/baseline_mobilenetv3small.yaml"
+    checkpoint: "outputs/checkpoints_mobilenetv3small/ckpt_epoch022_acc0.9820.pt"
+  - label: "ShuffleNetV2"
+    name: "ShuffleNetV2"
+    params_m: 1.263
+    config: "configs/baseline_shufflenetv2.yaml"
+    checkpoint: "outputs/checkpoints_shufflenetv2/ckpt_epoch080_acc0.9918.pt"
+  - label: "MobileNetV2"
+    name: "MobileNetV2"
+    params_m: 2.235
+    config: "configs/baseline_mobilenetv2.yaml"
+    checkpoint: "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt"
+  - label: "EfficientNet-B0"
+    name: "EfficientNetB0"
+    params_m: 4.019
+    config: "configs/baseline_efficientnetb0.yaml"
+    checkpoint: "outputs/checkpoints_efficientnetb0/ckpt_epoch053_acc0.9904.pt"
+  - label: "ResNet-50"
+    name: "ResNet50"
+    params_m: 23.526
+    config: "configs/baseline_resnet50.yaml"
+    checkpoint: "outputs/checkpoints_resnet50/ckpt_epoch036_acc0.9853.pt"
+
+outputs:
+  onnx_dir: "outputs/onnx_benchmark"
+  csv_path: "results/onnx_benchmark.csv"

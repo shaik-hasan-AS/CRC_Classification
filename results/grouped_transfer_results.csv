@@ -1,0 +1,7 @@
+dataset,num_classes,split_strategy,n_train,n_val,n_test,training_mode,best_epoch,val_acc_pct,test_acc_pct,test_macro_f1,test_weighted_f1,acc_delta_pp,macro_f1_delta
+CRC-5000,7,slide_grouped (6/2/2 slides),3217,687,471,Scratch,26,88.21,88.32,0.8895,0.8876,0.00,0.0000
+CRC-5000,7,slide_grouped (6/2/2 slides),3217,687,471,Pretrained,10,89.96,91.51,0.9284,0.9177,3.19,0.0389
+EBHI-SEG,6,case_prefix_grouped (296/27/31 cases),1530,347,351,Scratch,23,46.40,47.29,0.4282,0.4876,0.00,0.0000
+EBHI-SEG,6,case_prefix_grouped (296/27/31 cases),1530,347,351,Pretrained,36,64.27,79.49,0.7549,0.8157,32.20,0.3267
+CRC-HGD-v1,5,case_id_grouped (126/19/18 cases),1331,288,295,Scratch,34,55.21,43.73,0.2354,0.4231,0.00,0.0000
+CRC-HGD-v1,5,case_id_grouped (126/19/18 cases),1331,288,295,Pretrained,34,72.92,57.63,0.3283,0.5687,13.90,0.0929

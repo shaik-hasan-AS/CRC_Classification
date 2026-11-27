@@ -1,0 +1,7 @@
+model,params_m,fp32_acc_pct,fp32_latency_mean_ms,fp32_latency_std_ms,fp32_onnx_graph_mb,fp32_onnx_weights_mb,int8_acc_pct,int8_macro_f1,int8_latency_mean_ms,int8_latency_std_ms,int8_onnx_mb,calib_dataset,calib_samples,runtime,threads,batch_size,warmup_runs,timed_runs
+MedLite-CRC (KD Seed 42),0.482,96.27,12.04,0.34,0.15,1.90,96.20,0.9490,5.45,0.16,0.60,NCT-CRC-HE-100K,500,ONNX Runtime 1.32.0,1,1,50,500
+MobileNetV3-Small,1.530,94.03,1.27,0.07,0.33,5.90,92.92,0.9125,1.48,0.10,1.84,NCT-CRC-HE-100K,500,ONNX Runtime 1.32.0,1,1,50,500
+ShuffleNetV2,1.263,95.08,3.27,0.08,0.35,4.80,95.10,0.9353,2.18,0.07,1.57,NCT-CRC-HE-100K,500,ONNX Runtime 1.32.0,1,1,50,500
+MobileNetV2,2.235,94.81,5.43,0.08,0.28,8.50,94.90,0.9299,2.43,0.05,2.41,NCT-CRC-HE-100K,500,ONNX Runtime 1.32.0,1,1,50,500
+EfficientNet-B0,4.019,94.81,9.65,0.34,0.69,16.00,94.65,0.9276,7.66,0.26,4.70,NCT-CRC-HE-100K,500,ONNX Runtime 1.32.0,1,1,50,500
+ResNet-50,23.526,94.33,58.13,1.17,0.25,90.00,94.62,0.9171,16.96,0.52,22.71,NCT-CRC-HE-100K,500,ONNX Runtime 1.32.0,1,1,50,500

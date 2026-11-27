@@ -1,0 +1,4 @@
+threshold,avg_masked_pixels_pct,noise_seeds,medlite_kd_mean_acc_pct,medlite_kd_sd_pct,medlite_kd_min_pct,medlite_kd_max_pct,efficientnet_b0_mean_acc_pct,efficientnet_b0_sd_pct,efficientnet_b0_min_pct,efficientnet_b0_max_pct
+0.80,29.43,0-9,94.03,0.05,93.96,94.11,69.87,0.09,69.76,70.03
+0.85,23.14,0-9,95.99,0.05,95.93,96.07,80.52,0.08,80.36,80.67
+0.90,17.16,0-9,96.45,0.05,96.38,96.55,89.93,0.08,89.75,90.04

@@ -1,0 +1,29 @@
+project:
+  name: "MedLite-CRC-Masking-Sensitivity"
+  description: "Foreground masking robustness evaluation across brightness thresholds and noise seeds"
+  seed: 42
+
+data:
+  val_dir: "data/CRC-VAL-HE-7K"
+  image_size: 224
+  num_classes: 9
+  normalize_mean: [0.7406, 0.5331, 0.7059]
+  normalize_std: [0.1651, 0.2174, 0.1574]
+
+masking:
+  thresholds: [0.80, 0.85, 0.90]
+  noise_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  noise_mean: 0.85
+  noise_std: 0.05
+  batch_size: 128
+
+models:
+  - label: "MedLite-CRC (KD Seed 42)"
+    config: "configs/kd_mobilenet_teacher.yaml"
+    checkpoint: "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+  - label: "EfficientNet-B0"
+    config: "configs/baseline_efficientnetb0.yaml"
+    checkpoint: "outputs/checkpoints_efficientnetb0/ckpt_epoch053_acc0.9904.pt"
+
+outputs:
+  csv_path: "results/masking_sensitivity.csv"

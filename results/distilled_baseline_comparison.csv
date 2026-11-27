@@ -1,0 +1,4 @@
+model,params_m,use_stain_norm,use_multiscale,use_se_block,teacher,epochs,seed,nct100k_val_acc_pct,crc_val_7k_acc_pct,crc_val_7k_macro_f1,crc_val_7k_masked_acc_pct,crc_val_7k_masked_macro_f1,note
+Baseline CNN (No KD),0.453,false,false,false,None,200 (early stop),42,99.54,93.76,0.9214,,,Single seed-42 (3-seed mean 94.05 +/- 0.46%)
+Baseline CNN + KD,0.453,false,false,false,MobileNetV2,60,42,99.35,95.63,0.9435,95.77,0.9473,Single-seed experiment (seed 42)
+MedLite-CRC + KD,0.482,true,true,false,MobileNetV2,60,42,99.46,96.27,0.9494,95.99,0.9473,Canonical seed-42 checkpoint (3-seed mean 96.47 +/- 0.22%; masked is 10-seed mean +/- 0.05%)

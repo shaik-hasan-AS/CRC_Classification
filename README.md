@@ -1,189 +1,180 @@
 # MedLite-CRC: A Lightweight Attention-Free CNN for Cross-Cohort Colorectal Histopathology Tissue Classification
 
-[![SOTA Accuracy](https://img.shields.io/badge/SOTA-96.47%25-brightgreen.svg)](#🔬-key-scientific-highlights)
-[![Model Size](https://img.shields.io/badge/Model%20Size-2.02MB-blue.svg)](#🔬-key-scientific-highlights)
-[![Quantized Size](https://img.shields.io/badge/Quantized%20Size-0.72MB-blue.svg)](#🔬-key-scientific-highlights)
+[![Parameters](https://img.shields.io/badge/Parameters-0.482M-blue.svg)](#architecture--key-findings)
+[![ONNX INT8 Size](https://img.shields.io/badge/ONNX%20INT8%20Size-0.60MB-blue.svg)](#matched-runtime-onnx-benchmark-fp32--static-int8)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ## Overview
-The automated classification of colorectal cancer (CRC) from Whole Slide Images (WSIs) is computationally expensive, often requiring cloud-based GPU infrastructure. **MedLite-CRC** is a highly constrained, ultra-lightweight Convolutional Neural Network designed to perform 9-class tissue classification on H&E stained CRC patches directly on CPU and edge devices without compromising clinical accuracy.
 
-This research demonstrates a paradigm shift: Cross-dataset generalization in histopathology is fundamentally limited by scanner domain shift. Instead of relying on destructive augmentations to force a universal model, MedLite-CRC's meticulously designed architecture is so efficient and well-regularized that it achieves **near-SOTA accuracy on any given cohort's own held-out data** at a fraction of the compute cost. We call this the **Per-Cohort Evaluation Strategy**.
+**MedLite-CRC** is an attention-free convolutional neural network with **0.482M parameters** (**0.726 GFLOPs** at 224×224) designed for nine-class colorectal histopathology tissue classification under cross-site stain and scanner shifts. It pairs a 6-parameter learnable RGB stain adaptation layer (`LearnableStainNorm`) with a parallel depthwise-separable multi-scale branch (`3×3`, `5×5`, `7×7` kernels), depthwise residual blocks (`DWResBlock`), and knowledge distillation (KD) from a structurally aligned MobileNetV2 teacher.
 
----
+Key revision-verified numbers on the cross-patient `CRC-VAL-HE-7K` external development/validation cohort (7,180 images, 50 patients):
+- **Canonical Seed-42 KD (`ckpt_epoch058_acc0.9946.pt`, 60-epoch cap):** **96.27%** FP32 accuracy (`0.9494` Macro-F1); **96.20%** ONNX static INT8 accuracy (`0.9490` Macro-F1), **0.60 MB** INT8 ONNX size, **12.04 ± 0.34 ms** FP32 / **5.45 ± 0.16 ms** INT8 single-threaded CPU latency.
+- **Three-Seed KD Mean:** **96.47% ± 0.22%** across seeds 42 (60-epoch cap), 43 (200-epoch cap, early-stopped at epoch 116), and 44 (200-epoch cap, early-stopped at epoch 122), versus **94.05% ± 0.46%** for the 3-seed non-KD Baseline CNN (`0.453M` params).
 
-## 🔬 Key Scientific Highlights
-
-1. **Ultra-Lightweight Efficiency**: 
-   - **Parameters**: 0.48M (8.4× smaller than EfficientNet-B0, 48× smaller than ResNet-50)
-   - **Computations**: 0.72 GFLOPs
-   - **Latency**: 1.65 ms/image (INT8 CPU) / 7.93 ms/image (FP32 CPU)
-2. **SOTA Generalization Breakthrough via Aligned KD**: 
-   - Achieves a **96.47% ± 0.22% (mean across three seeds) cross-patient validation accuracy** on the external `CRC-VAL-HE-7K` development cohort when distilled from a structurally aligned MobileNetV2 teacher model—outperforming the teacher itself (94.82%) by **+1.65%** absolute.
-3. **Rigorous Statistical Validation & Seed Verification**: 
-   - All core configurations (Baseline, Stain Adaptation, MultiScale, and KD SOTA) were strictly verified across three independent random seeds (fully converged up to 200 epochs). The KD student achieved a highly stable 3-seed mean of **96.47% ± 0.22%**, outperforming the standard architecture mean by **+2.49%** absolute.
-   - A formal McNemar’s test comparing our SOTA KD student (Seed 42) against the EfficientNet-B0 baseline yields a highly significant chi-squared statistic ($\chi^2 = 31.53$) and a p-value of **$1.96 \times 10^{-8}$** ($1.53 \times 10^{-8}$ exact), indicating a statistically significant difference in paired error rates. Under boundary-masked conditions (simulating severe domain shift), this significance increases drastically to $\chi^2 = 995.94$ ($p = 1.37 \times 10^{-218}$), as the baseline suffers catastrophic domain collapse.
-4. **Architectural Innovations**: 
-   - **Learnable Stain Adaptation (Affine Normalization)**: An integrated, parameter-efficient affine layer at the network input that acts as a trainable color adapter to neutralize scanner color-shifts before convolution.
-   - **Parallel Multi-Scale Receptive Fields (`MultiScaleBranch`)**: Splits the feature map into three parallel depthwise paths (3x3, 5x5, 7x7) to simultaneously capture fine nuclear boundaries, mid-scale glands, and macro-tissue organization.
-   - **Depthwise Separable Residuals (`DWResBlock`)**: Strips standard ResNet blocks down to pure depthwise convolutions with `ReLU6`, achieving massive receptive fields while staying under 0.5M parameters.
-5. **Clinical Interpretability & Verification**: 
-   - Core Grad-CAM visual evaluations reveal **97.6% overlap** with lymphocytic nuclei and **96.8% alignment** on stroma collagen paths, while highlighting the avoidance of "center-bias" defects and disclosing realistic "negative space" shortcut limitations.
-6. **V2 Boundary Artifact Mitigation**:
-   - Switched from default zero-padding to reflection padding (`padding_mode='reflect'`) across all convolutional layers and implemented an 8px spatial border mask during Grad-CAM evaluation.
-   - Successfully eliminated boundary over-activation artifacts, achieving a **17.9% relative reduction** in slide background noise activation (0.3075 down to 0.2524) and reducing the vanishing gradient rate from **11.20% to 10.30%** while preserving OOD accuracy (**95.84%** after 3 epochs of fine-tuning).
+> [!NOTE]
+> `CRC-VAL-HE-7K` guided architectural ablations and model selection and is therefore reported as an **external development/validation cohort** rather than an untouched final test set.
 
 ---
 
-## 📊 Current Results & Evaluation
+## Architecture & Key Findings
 
-The model was trained on the `NCT-CRC-HE-100K` cohort and validated on the strictly non-overlapping `CRC-VAL-HE-7K` external validation cohort.
-
-| Metric | Target | MedLite-CRC (Standard) | MedLite-CRC (MobileNetV2 KD) |
-|--------|--------|----------------|----------------|
-| **In-Distribution Peak Accuracy** | > 99.0% | **99.48%** | **99.46%** |
-| **Cross-Patient Accuracy (OOD)**| > 93.0% | **94.71%** *(Mean: 93.98%)*| **96.47% ± 0.22%** ✅ |
-| **CPU Latency (INT8)** | < 50.0 ms | **1.94 ms** | **1.65 ms** |
-| **Total Parameters** | < 5.0 M | **0.48 M** | **0.48 M** |
-
-### Baseline Comparisons (NCT-100K to CRC-7K Cross-Patient)
-Validated on the external DACHS cohort to measure out-of-domain robustness.
-
-| Model | Params (M) | Size (MB) | CPU Latency (ms)* | In-Dist Val Acc | OOD Val Acc | Macro-F1 (OOD) | Wtd-F1 (OOD) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MedLite-CRC (Ours, MobileNetV2 KD)** | **0.48** | **2.02** | **7.93** | 99.46% | **96.47% ± 0.22%** ✅ | **0.9537** | **0.9639** |
-| **MedLite-CRC (Ours, KD INT8)** | **0.48** | **0.72** | **1.65** | 99.46% | **95.72%** | **—** | **—** |
-| **MedLite-CRC (Ours, INT8)** | **0.48** | **0.75** | **1.94** | 99.46% | 94.71% | 0.9327 | 0.9469 |
-| **MedLite-CRC (Ours, FP32)** | **0.48** | **2.02** | **7.93** | 99.48% | 94.71% | 0.9327 | 0.9469 |
-| ShuffleNetV2 | 1.26 | 5.23 | 5.13 | 99.18% | 95.08% | 0.9351 | 0.9507 |
-| MobileNetV2 (Teacher) | 2.24 | 9.19 | 7.48 | 99.18% | 94.82% | 0.9286 | 0.9470 |
-| EfficientNet-B0 | 4.02 | 16.38 | 11.72 | 99.04% | 94.81% | 0.9268 | 0.9477 |
-| ResNet-50 | 23.53 | 94.43 | 19.06 | 98.53% | 94.33% | 0.9101 | 0.9424 |
-| MobileNetV3-Small | 1.53 | 5.95 | 6.09 | 98.20% | 93.86% | 0.9289 | 0.9381 |
-
-*\*CPU latency measured on a standard edge-spec single-core CPU.*
-
-#### Pareto Efficiency Frontier (Accuracy vs. Model Size)
-The following Pareto plot shows how Aligned Knowledge Distillation shifts the Pareto frontier, enabling the distilled student to outperform all larger baseline models trained from scratch:
-
-![Pareto Efficiency Plot](assets/pareto_efficiency.png)
-
-### Multi-Cohort & Downstream Benchmarking (STARC-9, CRC-5000, & Transfer Learning)
-
-* **STARC-9 (Stanford multi-centric cohort):**
-  Sampled 63,000 tiles from the available STARC-9 training data using stratified sampling (seed 42) and evaluated on the full 54,000-tile official validation split to evaluate how dataset scale acts as a regularizer.
-
-  | Model | Parameters (M) | Accuracy (%) |
-  |-------|----------------|--------------|
-  | **MedLite-CRC (Ours, standard)**| **0.48**       | **99.79**    |
-  | **MedLite-CRC (Ours, MobileNetV2 KD)**| **0.48**       | **99.75**    |
-  | EfficientNet-B0       | 4.02           | 99.68        |
-  | ShuffleNetV2          | 1.26           | 99.68        |
-  | MobileNetV2           | 2.24           | 99.63        |
-  | ResNet-50             | 23.53          | 99.60        |
-
-* **CRC-5000 (Noisy clinical cohort):**
-  Evaluated on a 7-class holdout. The noise levels caused lightweight baselines to collapse, highlighting MedLite-CRC's robust structure and the regularizing benefits of aligned KD.
-
-  | Model | Parameters (M) | Accuracy (%) |
-  |-------|----------------|--------------|
-  | **MedLite-CRC (Ours, MobileNetV2 KD)** | **0.48** | **93.94** ✅ |
-  | **MedLite-CRC (Ours, standard)**| **0.48**       | **92.00**    |
-  | EfficientNet-B0       | 4.02           | 92.00        |
-  | ResNet-50             | 23.53          | 89.43        |
-  | MobileNetV2           | 2.24           | 89.00        |
-  | ShuffleNetV2          | 1.26           | 87.14        |
-
-* **Cross-Cohort Generalization & Downstream Transfer (EBHI, HGD, Kather):**
-  Fine-tuned on external cohorts to evaluate feature transferability of pre-trained weights vs. training from scratch:
-
-  | Cohort | Class Count | Scratch Acc | Pretrained Acc | Absolute Delta |
-  |--------|:-----------:|:-----------:|:--------------:|:--------------:|
-  | **EBHI-SEG** (Biopsy diagnostics) | 6 | 42.47% | **74.27%** | **+31.80%** |
-  | **CRC-HGD-v1** (Tumor grading) | 5 | 57.07% | **71.20%** | **+14.13%** |
-  | **Kather MSI/MSS** (Molecular) | 2 | 63.88% | **81.65%** | **+17.77%** |
+1. **Compact Parameter Budget (`0.482M` params, `0.726 GFLOPs`):**
+   - `LearnableStainNorm` (6 parameters): per-channel affine RGB color adaptation at the network input.
+   - `MultiScaleBranch`: parallel depthwise-separable `3×3`, `5×5`, and `7×7` branches fused via `1×1` pointwise convolution (`ReLU6`).
+   - `DWResBlock × 3`: depthwise-separable residual blocks (`128 → 256` channels) without attention modules (SE and Coordinate Attention ablations did not improve OOD accuracy over the attention-free design).
+2. **Distilled Baseline Comparison (Single-Seed 42):**
+   - Distilling MobileNetV2 into the plain `0.453M` Baseline CNN (`use_stain_norm: false`, `use_multiscale: false`) achieves **95.63%** on `CRC-VAL-HE-7K` (`+1.87` pp over non-KD seed 42), showing that **knowledge distillation provides the largest share of the generalization gain**, while `LearnableStainNorm` + `MultiScaleBranch` add a further **+0.64 pp** (`96.27%`).
+3. **Footprint vs. Latency Trade-off:**
+   - Because the `112×112` multi-scale branch requires `0.726 GFLOPs`, **MedLite-CRC is not the fastest model** on single-threaded CPU inference (`MobileNetV3-Small`, `ShuffleNetV2`, and `MobileNetV2` have lower single-thread ONNX Runtime latency). Instead, MedLite-CRC achieves the **smallest INT8 disk footprint (0.60 MB)**, **lowest parameter count (0.482M)**, and **highest FP32 (96.27%) and INT8 (96.20%) accuracy** among all six evaluated models.
 
 ---
 
-## 🧠 Clinical Interpretability & Spatial Validation
+## Matched-Runtime ONNX Benchmark (FP32 & Static INT8)
 
-To ensure the model is learning valid biological features rather than exploiting background shortcuts, we perform quantitative spatial alignment calculations:
+**Benchmark Environment & Methodology:**
+Exported all 6 models to ONNX (`opset 18`, `dynamo=True`) and quantized using **ONNX Runtime 1.32.0** static QDQ INT8 (`QInt8` weights, `QUInt8` activations), calibrated on **500 `NCT-CRC-HE-100K` training patches** (seed `42`, unmasked). Latency was measured on an **AMD Ryzen 7 7840HS** CPU (`CPUExecutionProvider`, `intra_op_num_threads=1`, `inter_op_num_threads=1`, `ORT_SEQUENTIAL`, batch size `1`, `50` warmup + `500` timed runs). Accuracy was evaluated on all 7,180 unmasked `CRC-VAL-HE-7K` images. See [results/onnx_benchmark.csv](results/onnx_benchmark.csv).
 
-![Grad-CAM Overlays Grid](assets/gradcam_results.png)
+| Model | Params (M) | FP32 Acc (7K) | FP32 Latency (ms) | FP32 ONNX Disk* | INT8 Acc (7K) | INT8 Macro-F1 | INT8 Latency (ms) | INT8 ONNX (MB) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **MedLite-CRC (KD Seed 42)** | **0.482** | **96.27%** | 12.04 ± 0.34 | 0.15 + 1.90 MB | **96.20%** | **0.9490** | 5.45 ± 0.16 | **0.60** |
+| **ShuffleNetV2** | 1.263 | 95.08% | 3.27 ± 0.08 | 0.35 + 4.80 MB | 95.10% | 0.9353 | 2.18 ± 0.07 | 1.57 |
+| **MobileNetV2** | 2.235 | 94.81% | 5.43 ± 0.08 | 0.28 + 8.50 MB | 94.90% | 0.9299 | 2.43 ± 0.05 | 2.41 |
+| **EfficientNet-B0** | 4.019 | 94.81% | 9.65 ± 0.34 | 0.69 + 16.00 MB | 94.65% | 0.9276 | 7.66 ± 0.26 | 4.70 |
+| **ResNet-50** | 23.526 | 94.33% | 58.13 ± 1.17 | 0.25 + 90.00 MB | 94.62% | 0.9171 | 16.96 ± 0.52 | 22.71 |
+| **MobileNetV3-Small** | 1.530 | 94.03% | **1.27 ± 0.07** | 0.33 + 5.90 MB | 92.92% | 0.9125 | **1.48 ± 0.10** | 1.84 |
 
-* **Lymphocytes (LYM) [97.6% alignment]**: High focus on dense nuclear groups.
-* **Stroma (STR) [96.8% alignment]**: High focus tracking fibrous collagen pathways.
-* **Debris (DEB) [85.2% alignment]**: Correctly relaxed spatial attention, diffusing into background necrotic zones.
-* **Negative Space Shortcut Mitigation**: While the standard baseline model was prone to "cheating" by focusing on the empty slide background (0.198 background vs 0.137 tissue), knowledge distillation successfully resolved this shortcut (0.3260 tissue vs 0.3062 background). In the V2 configuration (reflect padding and 8px border masking), background activations fell even further to **0.2524**, completely eliminating the zero-padding boundary over-activation artifact.
+*\*`torch.onnx.export(..., dynamo=True)` stores FP32 graph metadata (`.onnx`) alongside external weights (`.onnx.data`), whereas static QDQ INT8 embeds weights directly into a single `.onnx` file.*
 
 ---
 
-## 🛠️ Quick Start
+## Foreground Masking Sensitivity (CRC-VAL-HE-7K)
 
-### 1. Installation
-Clone the repository and install the dependencies:
+Evaluated with `ForegroundMasking` (`mean(RGB / 255.0) > threshold`, replaced by `N(0.85, 0.05)` clipped to `[0, 1]` and quantized to `uint8` before normalization) across **10 noise seeds (`0–9`)**. See [results/masking_sensitivity.csv](results/masking_sensitivity.csv).
+
+| Threshold | Avg Masked Pixels | MedLite-CRC KD (Seed 42) Mean ± SD [Min–Max] | EfficientNet-B0 Mean ± SD [Min–Max] |
+| :---: | :---: | :---: | :---: |
+| **0.80** | 29.43% | **94.03% ± 0.05%** [93.96%–94.11%] | **69.87% ± 0.09%** [69.76%–70.03%] |
+| **0.85** | 23.14% | **95.99% ± 0.05%** [95.93%–96.07%] | **80.52% ± 0.08%** [80.36%–80.67%] |
+| **0.90** | 17.16% | **96.45% ± 0.05%** [96.38%–96.55%] | **89.93% ± 0.08%** [89.75%–90.04%] |
+
+---
+
+## Distilled Baseline CNN Comparison (Single-Seed 42)
+
+Controlled comparison isolating `LearnableStainNorm` and `MultiScaleBranch` under identical MobileNetV2 distillation (`configs/kd_baseline_seed42.yaml` vs. `configs/kd_mobilenet_teacher.yaml`, 60 epochs, seed 42 — **single-seed experiment**). See [results/distilled_baseline_comparison.csv](results/distilled_baseline_comparison.csv).
+
+| Model | Params (M) | NCT-100K Val Acc | CRC-VAL-HE-7K Acc (Unmasked) | Macro-F1 (Unmasked) | CRC-VAL-HE-7K Acc (Masked 0.85) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Baseline CNN (No KD, Seed 42)** | 0.453 | 99.54% | 93.76% *(3-seed: 94.05% ± 0.46%)* | 0.9214 | — |
+| **Baseline CNN + KD (Seed 42)** | 0.453 | 99.35% | **95.63%** | 0.9435 | 95.77% |
+| **MedLite-CRC + KD (Seed 42)** | **0.482** | **99.46%** | **96.27%** *(3-seed: 96.47% ± 0.22%)* | **0.9494** | **95.99% ± 0.05%** |
+
+---
+
+## Grouped-Split Downstream Transfer Results
+
+Fine-tuned vs. trained from scratch under **slide- or case-grouped Train / Val / Test splits** (early stopping monitored strictly on the `Val` split, with final metrics measured once on the held-out `Test` split; these are **fine-tuning transfer** experiments, not zero-shot evaluation). See [results/grouped_transfer_results.csv](results/grouped_transfer_results.csv).
+
+| Dataset | Classes | Split Strategy (Train / Val / Test) | Mode | Best Ep | Val Acc | Test Acc | Test Macro-F1 | Test Wtd-F1 | Gain (Acc / Macro-F1) |
+| :--- | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CRC-5000** | 7 | Slide-grouped (`3,217 / 687 / 471`; 6/2/2 slides) | Scratch | 26 | 88.21% | 88.32% | 0.8895 | 0.8876 | — |
+| | | | **Pretrained** | 10 | 89.96% | **91.51%** | **0.9284** | **0.9177** | **+3.19 pp / +0.0389** |
+| **EBHI-SEG** | 6 | Case-prefix grouped (`1,530 / 347 / 351`; 296/27/31 cases) | Scratch | 23 | 46.40% | 47.29% | 0.4282 | 0.4876 | — |
+| | | | **Pretrained** | 36 | 64.27% | **79.49%** | **0.7549** | **0.8157** | **+32.20 pp / +0.3267** |
+| **CRC-HGD-v1** | 5 | Case-ID grouped (`1,331 / 288 / 295`; 126/19/18 cases) | Scratch | 34 | 55.21% | 43.73% | 0.2354 | 0.4231 | — |
+| | | | **Pretrained** | 34 | 72.92% | **57.63%** | **0.3283** | **0.5687** | **+13.90 pp / +0.0929** |
+
+---
+
+## Multi-Cohort Benchmarks (STARC-9 & CRC-5000 Legacy Split)
+
+Fixed-architecture runs (`15` epochs; checkpoint selected by internal 20% validation split of each training folder, then evaluated on the cohort holdout):
+- **STARC-9 (54,000-tile official val split, trained on 63,000 sampled tiles):** MedLite-CRC (Standard) **99.79%**, MedLite-CRC (KD) **99.75%**, EfficientNet-B0 **99.68%**, ShuffleNetV2 **99.68%**, MobileNetV2 **99.63%**, ResNet-50 **99.60%**.
+- **CRC-5000 (legacy 80/20 image-level 7-class split):** MedLite-CRC (KD) **93.94%**, MedLite-CRC (Standard) **92.00%**, EfficientNet-B0 **92.00%**, ResNet-50 **89.43%**, MobileNetV2 **89.00%**, ShuffleNetV2 **87.14%** (see grouped slide-disjoint split above for the leak-free comparison).
+- **Kather MSI/MSS (official patient-disjoint split, patch probabilities aggregated to patient level):** Pretrained **81.65%** vs. Scratch **63.88%**.
+
+---
+
+## Limitations
+
+1. **Development vs. Final External Test Set:** `CRC-VAL-HE-7K` was used during architectural ablation and model selection, so it functions as an external development/validation cohort rather than a completely untouched final test cohort.
+2. **Absence of Patient IDs in NCT-100K & CRC-VAL-HE-7K:** Public Zenodo record `1214456` strips patient/slide identifiers into randomized hashes (`ADI-TCGA-XXXXXXXX.tif`). Consequently, internal `NCT-100K` splits are patch-level and patient-clustered confidence intervals cannot be computed on `CRC-VAL-HE-7K`.
+3. **Single-Seed Coverage:** All four CNN baselines (`MobileNetV2`, `ShuffleNetV2`, `EfficientNet-B0`, `ResNet-50`), `MobileNetV3-Small`, and the distilled Baseline CNN (`configs/kd_baseline_seed42.yaml`) are single-seed (`42`) runs. Additionally, seed-42 KD used a 60-epoch cap while seeds 43 and 44 used a 200-epoch cap (early-stopped at epochs 116 and 122).
+4. **Hardware Scope:** CPU benchmarks were measured on an x86-64 laptop processor (AMD Ryzen 7 7840HS); direct execution on ARM/embedded edge boards (e.g., Raspberry Pi 5 or Jetson Orin Nano) was not performed.
+5. **Grouped-Split Class Coverage Constraints:** In `CRC-5000`, `BACK` patches exist only in two slides (`CRC-Prim-HE-06`, `CRC-Prim-HE-10`), so the `Val` slide split omits `BACK` while `Train` and `Test` retain all 7 classes. In `CRC-HGD-v1`, `Normal_Colon` contains only 2 case IDs (`01_Normal`, `02_Normal`), which are placed in `Train` and `Test`, leaving `Val` with 4 classes.
+6. **Implementation Notes:** `train.py` triggers early stopping on validation accuracy (`val_acc`), and all `models/medlite_crc.py` blocks use `nn.ReLU6(inplace=True)` / `F.relu6` (including the `base_channels=48` wide variant).
+
+---
+
+## Quick Start & Replication
+
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for full hardware/software versions, dataset instructions, calibration details, and split definitions.
+
 ```bash
 git clone https://github.com/shaik-hasan-AS/CRC_Classification.git
 cd CRC_Classification
-python -m venv .venv
-source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 2. Dataset Preparation
-Download and structure the NCT-CRC-HE-100K and CRC-VAL-HE-7K datasets:
-```bash
 python scripts/download_data.py
 ```
 
-### 3. Pre-trained Weights
-The compiled, ready-to-deploy INT8 quantized weights are available in `outputs/medlite_int8.pt`, along with the FP32 weights `outputs/medlite_fp32.pt`.
-
-### 4. Evaluation
-To evaluate the pre-trained MedLite-CRC on the validation cohort, run:
+Run the interactive replication console or non-interactive suite:
 ```bash
-python evaluate.py --config configs/config.yaml --checkpoint outputs/medlite_fp32.pt
+bash scripts/replicate_all.sh       # Interactive menu (tasks 1-13)
+bash scripts/replicate_all.sh all   # Run all evaluation & benchmark tasks (1, 3-11)
 ```
 
-### 5. Training
-To train the model from scratch on the 100K dataset:
-```bash
-python train.py --config configs/config.yaml
-```
-
-### 6. ⚡ Peer-Reviewer Replication Guide (Reproduce All Results)
-
-We provide both an **interactive replication console** and **direct 1-liner commands** to verify every table, figure, and empirical claim reported in the manuscript:
-
-#### A. Automated Replication Console
-```bash
-# Launch interactive replication console (select tasks 1-9)
-bash scripts/replicate_all.sh
-
-# Or run all quick analytical verifications (Tasks 1, 3, 4, 5, 7, 8, 9) non-interactively:
-bash scripts/replicate_all.sh all
-```
-
-#### B. Direct 1-Liner Replication Matrix
-Reviewers can directly replicate any specific table, figure, or statistical test using the standalone commands below:
-
-| Manuscript Claim / Result | Section / Table | Standalone Command | Expected Output / Target Metric |
-| :--- | :---: | :--- | :--- |
-| **SOTA Cross-Patient OOD Accuracy** | **Table 1** | `python evaluate.py --config configs/config.yaml --checkpoint outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt` | **96.27%** Accuracy, Macro-F1: 0.9482 (3-seed mean: **96.47% ± 0.22%**) |
-| **Full Per-Class Evaluation** | **Sec 5.1** | `python scripts/run_full_eval.py` | Complete 9-class precision/recall/F1 & leave-one-out metrics |
-| **STARC-9 Benchmark (54k validation tiles)** | **Table 2 & Sec 5.5** | `bash scripts/run_starc9_benchmarks.sh` | **99.79%** (Standard) / **99.75%** (MobileNetV2 KD) |
-| **CRC-5000 Clinical Benchmark** | **Table 2 & Sec 5.5** | `bash scripts/run_crc5000_benchmarks.sh` | **92.00%** (Standard) / **93.94%** (MobileNetV2 KD) |
-| **Architectural Leave-One-Out Ablations** | **Table 3 & Sec 5.2** | `python scripts/architectural_ablation.py` | Baseline (0.453M / 0.35G), Stain (0.453M), MultiScale (0.482M / 0.73G), +SE (0.490M) |
-| **Paired McNemar's Significance Test** | **Sec 5.3** | `python scripts/statistical_test.py` | $\chi^2 = 31.53$, $p = 1.96 \times 10^{-8}$ vs EfficientNet-B0 |
-| **Expected Calibration Error (ECE)** | **Sec 5.6** | `python scripts/calibration_analysis.py` | Reliability diagrams & ECE optimization |
-| **Grad-CAM Spatial Mitigation** | **Sec 7** | `python scripts/analyze_gradcam_spatial.py --checkpoint outputs/checkpoints_kd_v2_v2/ckpt_epoch002_acc0.9935.pt --mask_border_width 8` | Vanishing grad rate: 10.30%, slide background noise reduction: 17.9% |
-| **Carbon Footprint & Efficiency** | **Sec 8 & Tab 8.1** | `python scripts/compute_efficiency_analysis.py` | Full CO$_2$ footprint & inference energy table (India grid 0.82 kg CO$_2$/kWh) |
-| **CPU Inference Latency Benchmark** | **Sec 8** | `python scripts/benchmark_all_cpu.py` | Latency (ms/img, batch size 1 across all 6 architectures) |
-| **INT8 Quantization Benchmark** | **Sec 8** | `python scripts/quantize_int8.py` | **0.72 MB** disk footprint, **95.72%** quantized OOD accuracy |
+Direct commands for the revision experiments:
+- **ONNX Runtime FP32 & Static INT8 Benchmark:** `python scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml`
+- **Masking Sensitivity Sweep:** `python scripts/evaluate_masking_sweep.py --config configs/masking_eval.yaml`
+- **Grouped-Split Transfer Retraining:** `python scripts/train_grouped_transfer.py --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd.yaml`
+- **Distilled Baseline CNN (Seed 42):** `python train.py --config configs/kd_baseline_seed42.yaml`
+- **Canonical Seed-42 Evaluation:** `python evaluate.py --config configs/config.yaml --checkpoint outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt`
 
 ---
 
-## 📝 Citation
-If you find this code or our weights useful in your research, please cite:
+## Repository Structure
+
+```text
+CRC_Classification/
+├── README.md
+├── REPRODUCIBILITY.md
+├── LICENSE
+├── CITATION.cff
+├── requirements.txt
+├── .gitignore
+├── assets/                 # Figures and visualization plots
+├── configs/                # Training, ablation, masking, ONNX, and grouped-split YAMLs
+├── data/                   # Dataset loaders and transforms (raw datasets excluded via .gitignore)
+├── docs/                   # Ablation notes, experimental logbook, supplementary materials
+├── models/                 # MedLite-CRC architecture and torchvision baseline wrappers
+├── results/                # Concise machine-readable CSV summaries
+│   ├── onnx_benchmark.csv
+│   ├── masking_sensitivity.csv
+│   ├── grouped_transfer_results.csv
+│   └── distilled_baseline_comparison.csv
+├── scripts/                # Evaluation, ONNX quantization, grouped transfer, and replication scripts
+├── utils/                  # Metrics, early stopping, Grad-CAM, and losses
+├── evaluate.py
+└── train.py
+```
+
+---
+
+## License & Dataset Attribution
+
+- **Code License:** Released under the [MIT License](LICENSE).
+- **Dataset Attribution:** This repository uses only publicly available, de-identified datasets (not redistributed here):
+  - **NCT-CRC-HE-100K & CRC-VAL-HE-7K:** Kather et al., *Zenodo 1214456* (2018) / *PLOS Medicine* (2019).
+  - **STARC-9:** Subramanian et al., *NeurIPS Datasets and Benchmarks* (2025).
+  - **CRC-5000:** Kather et al., *Scientific Reports* 6, 27988 (2016), *Zenodo 53169*.
+  - **EBHI-SEG:** Shi et al., *Frontiers in Medicine* 10, 1114673 (2023).
+  - **CRC-HGD-v1:** Amjadi et al., *Mendeley Data V4* (2026).
+  - **Kather MSI/MSS:** Kather et al., *Nature Medicine* 25(7), 1054–1056 (2019).
+
+## Citation
+
 ```bibtex
 @misc{hasan2026medlite,
   title={MedLite-CRC: A Lightweight Attention-Free CNN for Cross-Cohort Colorectal Histopathology Tissue Classification},
@@ -192,33 +183,3 @@ If you find this code or our weights useful in your research, please cite:
   year={2026}
 }
 ```
-
----
-
-## 🚀 Repository Structure
-
-```text
-medlite_crc/
-├── assets/          # High-resolution figures and performance plots
-├── configs/         # YAML configurations for hyperparameters
-├── data/            # Data loaders and stain normalization pipelines
-├── docs/            # Ablation notes, statistical logs, and supplementary materials
-├── models/          # MedLite-CRC architecture definition
-├── outputs/         # Saved checkpoints, evaluation logs, and GradCAM visual outputs
-├── scripts/         # Scripts for benchmarking, 3-seed validation, INT8 quantization, and GradCAM
-├── utils/           # Metrics, early stopping, and data transforms
-├── evaluate.py      # Cross-dataset and efficiency evaluation
-└── train.py         # Main training loop
-```
-
----
-
-### 🖼️ SOTA Performance Charts
-Our publication-ready cross-patient confusion matrix and per-class performance charts:
-
-| Cross-Patient Confusion Matrix | Per-Class Metrics Bar Chart |
-|:---:|:---:|
-| ![Confusion Matrix](assets/cm_publication_ready.png) | ![Bar Chart](assets/per_class_metrics_bar.png) |
-
----
-*For questions or detailed evaluation logs, refer to `outputs/logs/` and `docs/ablation_notes.md`.*

@@ -3,23 +3,26 @@
 venv/
 env/
 
+# Datasets (do not commit raw imaging data or archives)
 data/*/
 !data/**/*.py
 *.zip
+*.tar.gz
 
-# Outputs, Logs, Checkpoints
+# Outputs, logs, checkpoints, W&B runs
 outputs/
 wandb/
 
-# IDE files
+# IDE, caches, temporary files
 .vscode/
 __pycache__/
 *.pyc
 .antigravity/
-
-# Temporary generated files
 configs/temp_*.yaml
+*.tmp
 
-# Unpublished manuscript (excluded to prevent plagiarism / web crawler indexing)
+# Unpublished manuscript drafts and local review documents
 docs/*manuscript*
+MedLite_CRC_Final_Corrected/
+*.docx
 rewrite_manuscript.py

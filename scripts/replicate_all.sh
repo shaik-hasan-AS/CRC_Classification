@@ -1,146 +1,247 @@
 #!/bin/bash
 # ==============================================================================
-# MedLite-CRC: Peer-Reviewer Replication Guide
+# MedLite-CRC: Peer-Reviewer Replication Console (IEEE Access Revision)
 # ==============================================================================
-# This script guides reviewers through reproducing the main tables, figures, 
-# and statistical claims presented in the MedLite-CRC manuscript.
-#
 # Usage:
-#   Interactive menu:   bash scripts/replicate_all.sh
-#   Direct task execution: bash scripts/replicate_all.sh <1-9|all>
+#   Interactive menu:      bash scripts/replicate_all.sh
+#   Direct task execution: bash scripts/replicate_all.sh <1-13|all>
 # ==============================================================================
 
-set -e
+set -euo pipefail
 
-# ANSI escape codes for styling
 BOLD="\033[1m"
 GREEN="\033[32m"
 BLUE="\033[34m"
 CYAN="\033[36m"
 YELLOW="\033[33m"
+RED="\033[31m"
 MAGENTA="\033[35m"
 RESET="\033[0m"
 
 # Auto-detect Python interpreter
-if [ -n "$VIRTUAL_ENV" ]; then
+if [ -n "${VIRTUAL_ENV:-}" ]; then
     PYTHON="python"
 elif [ -f ".venv/bin/python" ]; then
     PYTHON=".venv/bin/python"
 elif command -v python3 &>/dev/null; then
     PYTHON="python3"
-else
+elif command -v python &>/dev/null; then
     PYTHON="python"
+else
+    echo -e "${RED}[ERROR] No Python interpreter found. Activate a virtual environment or install Python 3.${RESET}" >&2
+    exit 1
 fi
 
-show_menu() {
-    clear || true
-    echo -e "${BOLD}${GREEN}======================================================================${RESET}"
-    echo -e "${BOLD}${GREEN}               MedLite-CRC Replication Console for Reviewers         ${RESET}"
-    echo -e "${BOLD}${GREEN}======================================================================${RESET}"
-    echo -e "Using Python: ${CYAN}$PYTHON${RESET}"
-    echo -e "Reproduce the empirical claims, tables, and figures from the manuscript:\n"
-    echo -e "  ${BOLD}1${RESET}) [Table 1 & Sec 5.1] SOTA Evaluation on CRC-VAL-HE-7K (96.27% Acc, Macro-F1)"
-    echo -e "  ${BOLD}2${RESET}) [Table 2 & Sec 5.5] Multi-Cohort STARC-9 & CRC-5000 Benchmarks"
-    echo -e "  ${BOLD}3${RESET}) [Table 3 & Sec 5.2] Architectural Leave-One-Out Ablations (Params & GFLOPs)"
-    echo -e "  ${BOLD}4${RESET}) [Section 5.3]       Paired McNemar's Statistical Significance Test"
-    echo -e "  ${BOLD}5${RESET}) [Section 5.6]       Expected Calibration Error (ECE) & Reliability Diagram"
-    echo -e "  ${BOLD}6${RESET}) [Section 7]         Grad-CAM Spatial Artifact & Mitigation Analysis"
-    echo -e "  ${BOLD}7${RESET}) [Section 8 & Tab 8] Computational Efficiency & Carbon Footprint Analysis"
-    echo -e "  ${BOLD}8${RESET}) [Section 8]         CPU Inference Latency Benchmark (Batch size 1)"
-    echo -e "  ${BOLD}9${RESET}) [Section 8]         INT8 Quantization Benchmark (0.72 MB, 95.72% Acc)"
-    echo -e "  ${BOLD}a${RESET}) [Run All Quick]     Execute all analytical verification tasks (1, 3, 4, 5, 7, 8, 9)"
-    echo -e "  ${BOLD}0${RESET}) Exit Console"
-    echo ""
+require_file() {
+    local path="$1"
+    local hint="${2:-}"
+    if [ ! -f "$path" ]; then
+        echo -e "${RED}[ERROR] Required file not found: $path${RESET}" >&2
+        if [ -n "$hint" ]; then
+            echo -e "${YELLOW}Hint: $hint${RESET}" >&2
+        fi
+        exit 1
+    fi
 }
 
-# Determine choice (CLI argument or interactive prompt)
-if [ -n "$1" ]; then
+require_dir() {
+    local path="$1"
+    local hint="${2:-}"
+    if [ ! -d "$path" ]; then
+        echo -e "${RED}[ERROR] Required directory not found: $path${RESET}" >&2
+        if [ -n "$hint" ]; then
+            echo -e "${YELLOW}Hint: $hint${RESET}" >&2
+        fi
+        exit 1
+    fi
+}
+
+require_py_module() {
+    local mod="$1"
+    if ! "$PYTHON" -c "import ${mod}" &>/dev/null; then
+        echo -e "${RED}[ERROR] Missing Python dependency: '${mod}'. Install dependencies with: pip install -r requirements.txt${RESET}" >&2
+        exit 1
+    fi
+}
+
+check_core_deps() {
+    require_py_module torch
+    require_py_module torchvision
+    require_py_module yaml
+    require_py_module sklearn
+}
+
+show_menu() {
+    echo -e "${BOLD}${GREEN}======================================================================${RESET}"
+    echo -e "${BOLD}${GREEN}       MedLite-CRC Replication Console (IEEE Access Revision)        ${RESET}"
+    echo -e "${BOLD}${GREEN}======================================================================${RESET}"
+    echo -e "Using Python: ${CYAN}$PYTHON${RESET}\n"
+    echo -e "  ${BOLD}1${RESET})  [Eval]  MedLite-CRC KD (Seed 42) on CRC-VAL-HE-7K (96.27% FP32 Acc)"
+    echo -e "  ${BOLD}2${RESET})  [Train] Multi-Cohort STARC-9 & CRC-5000 Benchmark Suites"
+    echo -e "  ${BOLD}3${RESET})  [Arch]  Architectural Leave-One-Out Ablation Params & GFLOPs"
+    echo -e "  ${BOLD}4${RESET})  [Stat]  Paired McNemar's Test (MedLite-CRC KD vs. EfficientNet-B0)"
+    echo -e "  ${BOLD}5${RESET})  [Calib] Expected Calibration Error (ECE) & Reliability Diagram"
+    echo -e "  ${BOLD}6${RESET})  [XAI]   Grad-CAM Spatial Alignment & Mitigation Analysis"
+    echo -e "  ${BOLD}7${RESET})  [Cost]  Computational Efficiency & Carbon Footprint Analysis"
+    echo -e "  ${BOLD}8${RESET})  [CPU]   PyTorch CPU Inference Latency Microbenchmark (Batch Size 1)"
+    echo -e "  ${BOLD}9${RESET})  [PTQ]   PyTorch FX INT8 Static Quantization Benchmark"
+    echo -e "  ${BOLD}10${RESET}) [ONNX]  Matched-Runtime ONNX FP32 & Static INT8 Benchmark (6 Models)"
+    echo -e "  ${BOLD}11${RESET}) [Mask]  Foreground Masking Sensitivity Sweep (0.80 / 0.85 / 0.90, 10 Seeds)"
+    echo -e "  ${BOLD}12${RESET}) [Train] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1)"
+    echo -e "  ${BOLD}13${RESET}) [Train] Distilled Baseline CNN + MobileNetV2 KD (Seed 42, 60 Epochs)"
+    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11)"
+    echo -e "  ${BOLD}0${RESET})         Exit Console\n"
+}
+
+if [ $# -ge 1 ] && [ -n "${1:-}" ]; then
     choice="$1"
     NON_INTERACTIVE=true
 else
     show_menu
-    read -p "Select a task to run replication (1-9, a, or 0): " choice
+    read -r -p "Select a task to run (1-13, all, or 0): " choice
     NON_INTERACTIVE=false
 fi
 
 run_task() {
     local task="$1"
-    case $task in
+    check_core_deps
+    case "$task" in
         1)
-            echo -e "\n${BOLD}${BLUE}--- [Table 1] SOTA Cross-Patient Evaluation (CRC-VAL-HE-7K) ---${RESET}"
-            CKPT="outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
-            if [ -f "$CKPT" ]; then
-                $PYTHON evaluate.py --config configs/config.yaml --checkpoint "$CKPT"
-            else
-                echo -e "${YELLOW}Checkpoint $CKPT not found. Running with available default weights...${RESET}"
-                $PYTHON evaluate.py --config configs/config.yaml
-            fi
+            echo -e "\n${BOLD}${BLUE}--- [1] MedLite-CRC KD (Seed 42) on CRC-VAL-HE-7K ---${RESET}"
+            local ckpt="outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "configs/config.yaml"
+            require_file "$ckpt" "Train seed-42 KD model first: $PYTHON train.py --config configs/kd_mobilenet_teacher.yaml"
+            "$PYTHON" evaluate.py --config configs/config.yaml --checkpoint "$ckpt"
             ;;
         2)
-            echo -e "\n${BOLD}${BLUE}--- [Table 2] Multi-Cohort STARC-9 & CRC-5000 Benchmarks ---${RESET}"
-            echo -e "To train/evaluate models across the STARC-9 multi-centric or CRC-5000 noisy cohorts, run:"
-            echo -e "  - STARC-9 (54k validation tiles):  ${CYAN}bash scripts/run_starc9_benchmarks.sh${RESET}"
-            echo -e "  - CRC-5000 (clinical noisy holdout): ${CYAN}bash scripts/run_crc5000_benchmarks.sh${RESET}"
-            if [ "$NON_INTERACTIVE" != "true" ]; then
-                echo -e "\nWould you like to run STARC-9 benchmark suite now? (y/n)"
-                read -p "> " run_opt
-                if [ "$run_opt" = "y" ] || [ "$run_opt" = "Y" ]; then
+            echo -e "\n${BOLD}${BLUE}--- [2] Multi-Cohort STARC-9 & CRC-5000 Benchmarks ---${RESET}"
+            require_dir "data/STARC-9-10percent" "Prepare STARC-9 subset using scripts/prepare_starc9.py and scripts/subset_starc9.py"
+            require_dir "data/CRC-5000" "Prepare CRC-5000 split using scripts/prepare_crc5000.py and scripts/split_crc5000.py"
+            if [ "$NON_INTERACTIVE" = "true" ]; then
+                bash scripts/run_starc9_benchmarks.sh
+                bash scripts/run_crc5000_benchmarks.sh
+            else
+                echo "Available suites:"
+                echo "  - STARC-9:  bash scripts/run_starc9_benchmarks.sh"
+                echo "  - CRC-5000: bash scripts/run_crc5000_benchmarks.sh"
+                read -r -p "Run both training suites now? (y/n): " run_opt
+                if [[ "$run_opt" =~ ^[Yy]$ ]]; then
                     bash scripts/run_starc9_benchmarks.sh
+                    bash scripts/run_crc5000_benchmarks.sh
                 fi
             fi
             ;;
         3)
-            echo -e "\n${BOLD}${BLUE}--- [Table 3] Architectural Leave-One-Out Ablations (Params & GFLOPs) ---${RESET}"
-            $PYTHON scripts/architectural_ablation.py
+            echo -e "\n${BOLD}${BLUE}--- [3] Architectural Leave-One-Out Ablations (Params & GFLOPs) ---${RESET}"
+            require_file "scripts/architectural_ablation.py"
+            require_py_module thop
+            "$PYTHON" scripts/architectural_ablation.py
             ;;
         4)
-            echo -e "\n${BOLD}${BLUE}--- [Section 5.3] Paired McNemar's Statistical Significance Test ---${RESET}"
-            $PYTHON scripts/statistical_test.py
+            echo -e "\n${BOLD}${BLUE}--- [4] Paired McNemar's Statistical Significance Test ---${RESET}"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+            require_file "outputs/checkpoints_efficientnetb0/ckpt_epoch053_acc0.9904.pt"
+            require_py_module statsmodels
+            "$PYTHON" scripts/statistical_test.py
             ;;
         5)
-            echo -e "\n${BOLD}${BLUE}--- [Section 5.6] Expected Calibration Error (ECE) Analysis ---${RESET}"
-            $PYTHON scripts/calibration_analysis.py
+            echo -e "\n${BOLD}${BLUE}--- [5] Expected Calibration Error (ECE) Analysis ---${RESET}"
+            require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+            "$PYTHON" scripts/calibration_analysis.py
             ;;
         6)
-            echo -e "\n${BOLD}${BLUE}--- [Section 7] Grad-CAM Spatial Interpretability Analysis ---${RESET}"
-            V2_CKPT="outputs/checkpoints_kd_v2_v2/ckpt_epoch002_acc0.9935.pt"
-            if [ -f "$V2_CKPT" ]; then
-                $PYTHON scripts/analyze_gradcam_spatial.py --config configs/kd_mobilenet_v2.yaml --checkpoint "$V2_CKPT" --mask_border_width 8
-            else
-                $PYTHON scripts/analyze_gradcam_spatial.py
-            fi
+            echo -e "\n${BOLD}${BLUE}--- [6] Grad-CAM Spatial Interpretability Analysis ---${RESET}"
+            local v2_ckpt="outputs/checkpoints_kd_v2_v2/ckpt_epoch002_acc0.9935.pt"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "configs/kd_mobilenet_v2.yaml"
+            require_file "$v2_ckpt" "Train or provide MedLite-CRC-Reflect checkpoint at $v2_ckpt"
+            "$PYTHON" scripts/analyze_gradcam_spatial.py \
+                --config configs/kd_mobilenet_v2.yaml \
+                --checkpoint "$v2_ckpt" \
+                --mask_border_width 8
             ;;
         7)
-            echo -e "\n${BOLD}${BLUE}--- [Section 8] Computational Efficiency & Carbon Footprint Analysis ---${RESET}"
-            $PYTHON scripts/compute_efficiency_analysis.py
+            echo -e "\n${BOLD}${BLUE}--- [7] Computational Efficiency & Carbon Footprint Analysis ---${RESET}"
+            require_file "scripts/compute_efficiency_analysis.py"
+            "$PYTHON" scripts/compute_efficiency_analysis.py
             ;;
         8)
-            echo -e "\n${BOLD}${BLUE}--- [Section 8] CPU Inference Latency Benchmark (Batch Size 1) ---${RESET}"
-            $PYTHON scripts/benchmark_all_cpu.py
+            echo -e "\n${BOLD}${BLUE}--- [8] PyTorch CPU Inference Latency Microbenchmark (Batch Size 1) ---${RESET}"
+            require_file "scripts/benchmark_all_cpu.py"
+            "$PYTHON" scripts/benchmark_all_cpu.py
             ;;
         9)
-            echo -e "\n${BOLD}${BLUE}--- [Section 8] INT8 Quantization Benchmark (0.72 MB Footprint) ---${RESET}"
-            $PYTHON scripts/quantize_int8.py
+            echo -e "\n${BOLD}${BLUE}--- [9] PyTorch FX Static INT8 Quantization Benchmark ---${RESET}"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+            "$PYTHON" scripts/quantize_int8.py
             ;;
-        a|all|quick)
+        10)
+            echo -e "\n${BOLD}${BLUE}--- [10] Matched-Runtime ONNX FP32 & Static INT8 Benchmark (6 Models) ---${RESET}"
+            require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "configs/onnx_int8_benchmark.yaml"
+            require_py_module onnx
+            require_py_module onnxruntime
+            "$PYTHON" scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml
+            ;;
+        11)
+            echo -e "\n${BOLD}${BLUE}--- [11] Foreground Masking Sensitivity Sweep (0.80/0.85/0.90, 10 Seeds) ---${RESET}"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "configs/masking_eval.yaml"
+            "$PYTHON" scripts/evaluate_masking_sweep.py --config configs/masking_eval.yaml
+            ;;
+        12)
+            echo -e "\n${BOLD}${BLUE}--- [12] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1) ---${RESET}"
+            require_dir "data/CRC-5000_mapped" "Run: $PYTHON scripts/prepare_crc5000.py"
+            require_dir "data/EBHI-SEG" "Download EBHI-SEG into data/EBHI-SEG"
+            require_dir "data/CRC-HGD-v1" "Download CRC-HGD-v1 into data/CRC-HGD-v1"
+            require_file "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
+            "$PYTHON" scripts/train_grouped_transfer.py \
+                --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd.yaml
+            ;;
+        13)
+            echo -e "\n${BOLD}${BLUE}--- [13] Baseline CNN + MobileNetV2 KD (Seed 42, 60 Epochs) ---${RESET}"
+            require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "configs/kd_baseline_seed42.yaml"
+            require_file "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt"
+            "$PYTHON" train.py --config configs/kd_baseline_seed42.yaml
+            ;;
+        a|all)
             echo -e "\n${BOLD}${MAGENTA}======================================================================${RESET}"
-            echo -e "${BOLD}${MAGENTA}       Executing All Analytical Replications (Tasks 1, 3-5, 7-9)      ${RESET}"
+            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11)      ${RESET}"
             echo -e "${BOLD}${MAGENTA}======================================================================${RESET}"
             run_task 1
             run_task 3
             run_task 4
             run_task 5
+            run_task 6
             run_task 7
             run_task 8
             run_task 9
-            echo -e "\n${BOLD}${GREEN}✓ All analytical replications completed successfully!${RESET}"
+            run_task 10
+            run_task 11
+            local kd_base_ckpt="outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt"
+            if [ -f "$kd_base_ckpt" ]; then
+                echo -e "\n${BOLD}${BLUE}--- [Extra] Distilled Baseline CNN (Seed 42) Evaluation ---${RESET}"
+                "$PYTHON" evaluate.py --config configs/config.yaml --checkpoint "$kd_base_ckpt"
+            else
+                echo -e "\n${YELLOW}[NOTE] Distilled Baseline CNN checkpoint ($kd_base_ckpt) not present; run task 13 to train it.${RESET}"
+            fi
+            echo -e "\n${BOLD}${GREEN}✓ All evaluation & analytical replications completed successfully!${RESET}"
+            echo -e "${CYAN}Note: Multi-hour training suites (tasks 2, 12, 13) can be invoked individually.${RESET}"
             ;;
         0|exit|q)
-            echo -e "\nExiting replication console. Refer to ${BOLD}README.md${RESET} for direct 1-liner commands."
+            echo -e "\nExiting replication console."
             exit 0
             ;;
         *)
-            echo -e "${YELLOW}Invalid option: $task${RESET}"
+            echo -e "${RED}[ERROR] Invalid option: '$task'. Choose 1-13, all, or 0.${RESET}" >&2
             exit 1
             ;;
     esac
