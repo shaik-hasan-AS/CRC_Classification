@@ -89,6 +89,8 @@ def check_item2_overlap():
     by_ds_dhash = defaultdict(set)
     by_ds_rgb8 = defaultdict(set)
     dup_within = defaultdict(int)
+    starc9_by_sha = defaultdict(list)
+    starc9_by_dhash = defaultdict(list)
     with ProcessPoolExecutor(max_workers=12) as ex:
         for ds, cls_n, path, sha1, dh, r8 in ex.map(_hash_image, tasks, chunksize=512):
             if sha1 in by_ds_sha[ds]:
@@ -96,6 +98,51 @@ def check_item2_overlap():
             by_ds_sha[ds].add(sha1)
             by_ds_dhash[ds].add(dh)
             by_ds_rgb8[ds].add(r8)
+            if ds.startswith("STARC_"):
+                starc9_by_sha[sha1].append((ds, path, sha1, dh))
+                starc9_by_dhash[dh].append((ds, path, sha1, dh))
+
+    # Export exact STARC-9 duplicate pairs (both SHA-1 and 16x16 dHash matches)
+    pair_map = {}
+    for match_kind, bucket in [("sha1", starc9_by_sha), ("dhash", starc9_by_dhash)]:
+        for key, occs in bucket.items():
+            if len(occs) < 2:
+                continue
+            occs_s = sorted(occs, key=lambda x: (x[0], x[1]))
+            for i in range(len(occs_s)):
+                for j in range(i + 1, len(occs_s)):
+                    ds_a, p_a, s_a, d_a = occs_s[i]
+                    ds_b, p_b, s_b, d_b = occs_s[j]
+                    pair_key = (p_a, p_b)
+                    pair_map[pair_key] = {
+                        "cohort_a": ds_a,
+                        "path_a": p_a,
+                        "cohort_b": ds_b,
+                        "path_b": p_b,
+                        "sha1_match": (s_a == s_b),
+                        "dhash_match": (d_a == d_b),
+                        "scope": "within_cohort" if ds_a == ds_b else "cross_cohort",
+                        "sha1_a": s_a,
+                        "sha1_b": s_b,
+                        "dhash_a": d_a,
+                        "dhash_b": d_b,
+                    }
+
+    os.makedirs("results", exist_ok=True)
+    dup_csv = Path("results/starc9_duplicate_pairs.csv")
+    fieldnames = [
+        "scope", "cohort_a", "path_a", "cohort_b", "path_b",
+        "sha1_match", "dhash_match", "sha1_a", "sha1_b", "dhash_a", "dhash_b",
+    ]
+    rows_sorted = sorted(
+        pair_map.values(),
+        key=lambda r: (r["scope"], r["cohort_a"], r["cohort_b"], r["path_a"], r["path_b"]),
+    )
+    with open(dup_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(rows_sorted)
+    print(f"  Saved {len(rows_sorted)} STARC-9 duplicate pairs to {dup_csv}")
 
     print(f"  Within-cohort exact-pixel duplicates: {dict(dup_within)}")
     names = [c[0] for c in cohorts]

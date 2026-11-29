@@ -167,7 +167,7 @@ def build_splits_from_config(cfg: dict):
                 for fn in sorted(fns):
                     if not fn.lower().endswith(".jpg"):
                         continue
-                    m = re.search(r"_CRC_G\d_(\d+)_", fn)
+                    m = re.search(r"CRC_G\d+__?(\d+)_", fn)
                     if m:
                         gid = "CASE_" + m.group(1)
                     elif "_Normal_" in fn:

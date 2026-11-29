@@ -9,6 +9,7 @@ ITEM 1: AUDIT OF FROZEN EVALUATION SCRIPTS
 ITEM 2: PROVENANCE & IMAGE OVERLAP AUDIT (PIXEL SHA1 + DHASH)
 ======================================================================
   Image counts: {'NCT100K': 100000, 'VAL7K': 7180, 'CRC5000': 4375, 'STARC_TCGA20K': 20000, 'STARC_STANL54K': 54000, 'STARC_STANS18K': 18000} (Total hashed: 203555)
+  Saved 89 STARC-9 duplicate pairs to results/starc9_duplicate_pairs.csv
   Within-cohort exact-pixel duplicates: {'STARC_TCGA20K': 1, 'STARC_STANL54K': 24, 'STARC_STANS18K': 51}
   Pairwise overlaps (exact_pixel_sha1 / 16x16_dhash / 8x8_quantized_rgb):
     NCT100K         <-> VAL7K          : sha1=    0, dhash=    0, rgb8=    8
@@ -30,14 +31,14 @@ ITEM 2: PROVENANCE & IMAGE OVERLAP AUDIT (PIXEL SHA1 + DHASH)
 ======================================================================
 ITEM 3: GROUPED SPLIT LEAKAGE AUDIT
 ======================================================================
-  [CRC-5000] matches train_grouped_transfer==job3_retrain | n=(3217, 687, 471) | groups=(6, 2, 2) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
+  [CRC-5000] build_splits_from_config | n=(3217, 687, 471) | groups=(6, 2, 2) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
     Groups spanning >1 class count: 10
     CRC-5000 raw slide tags: {'CRC-Prim-HE-01': 308, 'CRC-Prim-HE-01.tif': 6, 'CRC-Prim-HE-01b.tif': 15, 'CRC-Prim-HE-02': 220, 'CRC-Prim-HE-02.tif': 48, 'CRC-Prim-HE-03': 554, 'CRC-Prim-HE-03.tif': 54, 'CRC-Prim-HE-04': 295, 'CRC-Prim-HE-04.tif': 79, 'CRC-Prim-HE-05': 476, 'CRC-Prim-HE-05.tif': 95, 'CRC-Prim-HE-06': 955, 'CRC-Prim-HE-06.tif': 16, 'CRC-Prim-HE-07': 310, 'CRC-Prim-HE-07.tif': 109, 'CRC-Prim-HE-08': 364, 'CRC-Prim-HE-09': 268, 'CRC-Prim-HE-09.tif': 22, 'CRC-Prim-HE-10': 171, 'CRC-Prim-HE-10c.tif': 10}
-  [EBHI-SEG] matches train_grouped_transfer==job3_retrain | n=(1530, 347, 351) | groups=(296, 27, 31) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
+  [EBHI-SEG] build_splits_from_config | n=(1530, 347, 351) | groups=(296, 27, 31) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
     Groups spanning >1 class count: 74
     Sample EBHI-SEG group IDs (first 15 / 354): ['GT1815550', 'GT1815553', 'GT1815555', 'GT1815563', 'GT1815572', 'GT1815603', 'GT1815635', 'GT2000000', 'GT2001803', 'GT2001804', 'GT2001814', 'GT2001817', 'GT2001818', 'GT2001822', 'GT2001837']
     EBHI-SEG filenames without '-': 0 -> []
-  [CRC-HGD-v1] matches train_grouped_transfer==job3_retrain | n=(1331, 288, 295) | groups=(126, 19, 18) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
+  [CRC-HGD-v1] build_splits_from_config | n=(1331, 288, 295) | groups=(126, 19, 18) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
     Groups spanning >1 class count: 44
     CRC-HGD-v1 groups: CASE=152, NORM=['NORM_01', 'NORM_02'], MIXED=['MIXED_37CRC', 'MIXED_47CRC', 'MIXED_M1', 'MIXED_M2', 'MIXED_M3', 'MIXED_M4', 'MIXED_M5', 'MIXED_M6', 'MIXED_M7']
       Mixed_Normal_Tumoral_Colon (7): ['M1.jpg', 'M2.jpg', 'M3.jpg', 'M4.jpg', 'M5.jpg', 'M6.jpg', 'M7_with_Annotation.jpg']
