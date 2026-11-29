@@ -1,0 +1,8 @@
+=== PAIRED STATISTICAL AUDIT ===
+MedLite+KD 3-seed Acc (%): [96.27, 96.44, 96.7] mean=96.4700 sd=0.2166
+Baseline+KD 3-seed Acc (%): [95.6267, 95.7521, 95.5989] mean=95.6592 sd=0.0816
+Acc paired diffs (42/43/44): [0.6433, 0.6879, 1.1011] mean=0.8108 sd=0.2524 95%_tCI=[0.1837, 1.4378] t=5.5632 p=0.03082
+MedLite+KD 3-seed Macro-F1: [0.9494, 0.9537, 0.9579] mean=0.9537 sd=0.0043
+Baseline+KD 3-seed Macro-F1: [0.9436, 0.9447, 0.9411] mean=0.9432 sd=0.0018
+F1 paired diffs (42/43/44): [0.0058, 0.009, 0.0168] mean=0.0105 sd=0.0057 95%_tCI=[-0.0036, 0.0246] t=3.2139 p=0.08470
+Baseline+KD vs Non-KD paired diffs (42/43/44): [1.8667, 1.0421, 1.9089] mean=1.6059 sd=0.4887 95%_tCI=[0.3919, 2.8199] paired_t=5.6914 p=0.02951 Welch_t=4.8325 p=0.03716

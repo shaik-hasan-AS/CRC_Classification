@@ -1,0 +1,65 @@
+
+======================================================================
+ITEM 1: AUDIT OF FROZEN EVALUATION SCRIPTS
+======================================================================
+  eval_frozen_external.py: no_grad=True, model.eval()=True, backward=False, optim=False, model.train()=False
+  audit_crc5000_diag.py: no_grad=True, model.eval()=True, backward=False, optim=False, model.train()=False
+
+======================================================================
+ITEM 2: PROVENANCE & IMAGE OVERLAP AUDIT (PIXEL SHA1 + DHASH)
+======================================================================
+  Image counts: {'NCT100K': 100000, 'VAL7K': 7180, 'CRC5000': 4375, 'STARC_TCGA20K': 20000, 'STARC_STANL54K': 54000, 'STARC_STANS18K': 18000} (Total hashed: 203555)
+  Within-cohort exact-pixel duplicates: {'STARC_TCGA20K': 1, 'STARC_STANL54K': 24, 'STARC_STANS18K': 51}
+  Pairwise overlaps (exact_pixel_sha1 / 16x16_dhash / 8x8_quantized_rgb):
+    NCT100K         <-> VAL7K          : sha1=    0, dhash=    0, rgb8=    8
+    NCT100K         <-> CRC5000        : sha1=    0, dhash=    0, rgb8=    2
+    NCT100K         <-> STARC_TCGA20K  : 0 / 0 / 0
+    NCT100K         <-> STARC_STANL54K : sha1=    0, dhash=    0, rgb8=    1
+    NCT100K         <-> STARC_STANS18K : 0 / 0 / 0
+    VAL7K           <-> CRC5000        : 0 / 0 / 0
+    VAL7K           <-> STARC_TCGA20K  : 0 / 0 / 0
+    VAL7K           <-> STARC_STANL54K : sha1=    0, dhash=    0, rgb8=    1
+    VAL7K           <-> STARC_STANS18K : 0 / 0 / 0
+    CRC5000         <-> STARC_TCGA20K  : 0 / 0 / 0
+    CRC5000         <-> STARC_STANL54K : 0 / 0 / 0
+    CRC5000         <-> STARC_STANS18K : 0 / 0 / 0
+    STARC_TCGA20K   <-> STARC_STANL54K : 0 / 0 / 0
+    STARC_TCGA20K   <-> STARC_STANS18K : 0 / 0 / 0
+    STARC_STANL54K  <-> STARC_STANS18K : sha1=   13, dhash=   13, rgb8=   14
+
+======================================================================
+ITEM 3: GROUPED SPLIT LEAKAGE AUDIT
+======================================================================
+  [CRC-5000] matches train_grouped_transfer==job3_retrain | n=(3217, 687, 471) | groups=(6, 2, 2) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
+    Groups spanning >1 class count: 10
+    CRC-5000 raw slide tags: {'CRC-Prim-HE-01': 308, 'CRC-Prim-HE-01.tif': 6, 'CRC-Prim-HE-01b.tif': 15, 'CRC-Prim-HE-02': 220, 'CRC-Prim-HE-02.tif': 48, 'CRC-Prim-HE-03': 554, 'CRC-Prim-HE-03.tif': 54, 'CRC-Prim-HE-04': 295, 'CRC-Prim-HE-04.tif': 79, 'CRC-Prim-HE-05': 476, 'CRC-Prim-HE-05.tif': 95, 'CRC-Prim-HE-06': 955, 'CRC-Prim-HE-06.tif': 16, 'CRC-Prim-HE-07': 310, 'CRC-Prim-HE-07.tif': 109, 'CRC-Prim-HE-08': 364, 'CRC-Prim-HE-09': 268, 'CRC-Prim-HE-09.tif': 22, 'CRC-Prim-HE-10': 171, 'CRC-Prim-HE-10c.tif': 10}
+  [EBHI-SEG] matches train_grouped_transfer==job3_retrain | n=(1530, 347, 351) | groups=(296, 27, 31) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
+    Groups spanning >1 class count: 74
+    Sample EBHI-SEG group IDs (first 15 / 354): ['GT1815550', 'GT1815553', 'GT1815555', 'GT1815563', 'GT1815572', 'GT1815603', 'GT1815635', 'GT2000000', 'GT2001803', 'GT2001804', 'GT2001814', 'GT2001817', 'GT2001818', 'GT2001822', 'GT2001837']
+    EBHI-SEG filenames without '-': 0 -> []
+  [CRC-HGD-v1] matches train_grouped_transfer==job3_retrain | n=(1331, 288, 295) | groups=(126, 19, 18) | group_overlap=(0, 0, 0) | path_overlap=(0, 0, 0)
+    Groups spanning >1 class count: 44
+    CRC-HGD-v1 groups: CASE=152, NORM=['NORM_01', 'NORM_02'], MIXED=['MIXED_37CRC', 'MIXED_47CRC', 'MIXED_M1', 'MIXED_M2', 'MIXED_M3', 'MIXED_M4', 'MIXED_M5', 'MIXED_M6', 'MIXED_M7']
+      Mixed_Normal_Tumoral_Colon (7): ['M1.jpg', 'M2.jpg', 'M3.jpg', 'M4.jpg', 'M5.jpg', 'M6.jpg', 'M7_with_Annotation.jpg']
+      Normal_Colon (8): ['01_Normal_10x_1.jpg', '01_Normal_20x_1.jpg', '01_Normal_40x_1.jpg', '01_Normal_4x_1.jpg', '02_Normal_10x_1.jpg', '02_Normal_20x_1.jpg', '02_Normal_40x_1.jpg', '02_Normal_4x_1.jpg']
+
+======================================================================
+ITEM 4: THREE-SEED RUN CONFIGS & W&B VERIFICATION
+======================================================================
+  [Baseline+KD seed=42] project.seed=42, epochs=60, opt=adamw, lr=0.001, warmup=3, patience=15, sn=False, ms=False, se=False, mask=True
+  [Baseline+KD seed=43] project.seed=43, epochs=60, opt=adamw, lr=0.001, warmup=3, patience=15, sn=False, ms=False, se=False, mask=True
+  [Baseline+KD seed=44] project.seed=44, epochs=60, opt=adamw, lr=0.001, warmup=3, patience=15, sn=False, ms=False, se=False, mask=True
+
+  Relevant W&B runs for MedLite-CRC KD & Ablations:
+    run-20260711_164845-7razqcbb: name=MedLite-CRC-KD-MobileNet, seed=42, ep=60, opt=adamw, lr=0.001, wu=3, pat=15, kd=True, mask=True, sn=True, ms=True, se=False || [DONE] Best val accuracy: 0.9946 | [DONE] Best checkpoint: outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt |
+    run-20260921_233157-s2d8phb9: name=MedLite-CRC-KD-MobileNet, seed=43, ep=200, opt=adamw, lr=0.001, wu=3, pat=15, kd=True, mask=True, sn=True, ms=True, se=False || [DONE] Best val accuracy: 0.9957 | [DONE] Best checkpoint: outputs/checkpoints_kd_mobilenet_seed43/ckpt_epoch100_acc0.99
+    run-20260922_075535-gjrv78yb: name=MedLite-CRC-KD-MobileNet, seed=44, ep=200, opt=adamw, lr=0.001, wu=3, pat=15, kd=True, mask=True, sn=True, ms=True, se=False || [DONE] Best val accuracy: 0.9956 | [DONE] Best checkpoint: outputs/checkpoints_kd_mobilenet_seed44/ckpt_epoch106_acc0.99
+
+======================================================================
+ITEM 5: CRC-VAL-HE-7K PATIENT IDENTIFIER AUDIT
+======================================================================
+  all_models_crc_val_7k.csv rows: 7180 | disk .tif files: 7180
+  Regex match CLS-TCGA-<TOKEN>.tif: 7180/7180, non-matching: []
+  Unique <TOKEN> count: 7180/7180 (token lengths: Counter({8: 7180}))
+  Standard TCGA patient barcodes (TCGA-XX-XXXX) found: 0
+  Sample filenames: ['ADI/ADI-TCGA-AAICEQFN.tif', 'ADI/ADI-TCGA-AAKTCYHC.tif', 'ADI/ADI-TCGA-AAWDNKDK.tif', 'ADI/ADI-TCGA-ACCKVFLM.tif', 'ADI/ADI-TCGA-ADCVKMNS.tif']

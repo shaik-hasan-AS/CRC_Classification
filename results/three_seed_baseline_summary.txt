@@ -1,0 +1,21 @@
+=== Baseline CNN + MobileNetV2 KD (3 Seeds: 42, 43, 44; 60 epochs) ===
+  Seed 42 (outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt):
+    Unmasked  : Acc=95.63% | Macro-F1=0.9436 | Wtd-F1=0.9563
+    Masked0.85: Acc=95.79% | Macro-F1=0.9473
+  Seed 43 (outputs/checkpoints_kd_baseline_seed43/ckpt_epoch059_acc0.9935.pt):
+    Unmasked  : Acc=95.75% | Macro-F1=0.9447 | Wtd-F1=0.9577
+    Masked0.85: Acc=95.63% | Macro-F1=0.9430
+  Seed 44 (outputs/checkpoints_kd_baseline_seed44/ckpt_epoch056_acc0.9942.pt):
+    Unmasked  : Acc=95.60% | Macro-F1=0.9411 | Wtd-F1=0.9561
+    Masked0.85: Acc=95.65% | Macro-F1=0.9450
+
+=== 3-Seed Summary (Sample SD ddof=1, 95% t-CI df=2) ===
+  Baseline+KD Unmasked Acc (%)    : 95.6592 ± 0.0816 (95% t-CI [95.4565, 95.8620])
+  Baseline+KD Unmasked Macro-F1   : 0.9432 ± 0.0018 (95% t-CI [0.9386, 0.9477])
+  Baseline+KD Unmasked Wtd-F1     : 0.9567 ± 0.0009 (95% t-CI [0.9545, 0.9589])
+  Baseline+KD Masked0.85 Acc (%)  : 95.6917 ± 0.0896 (95% t-CI [95.4692, 95.9142])
+  Baseline+KD Masked0.85 Macro-F1 : 0.9451 ± 0.0022 (95% t-CI [0.9397, 0.9505])
+
+  MedLite+KD (96.47 ± 0.22%) vs Baseline+KD (95.66 ± 0.08%):
+    Per-seed diff (42/43/44): [0.64, 0.69, 1.1] pp -> mean=+0.81 pp ± 0.25 pp | paired t=5.563, p=0.0308
+  Baseline+KD vs Non-KD Baseline (94.05 ± 0.57%): diff=+1.61 pp

@@ -23,6 +23,7 @@ configs/temp_*.yaml
 
 # Unpublished manuscript drafts and local review documents
 docs/*manuscript*
+manuscripts/
 MedLite_CRC_Final_Corrected/
 *.docx
 rewrite_manuscript.py

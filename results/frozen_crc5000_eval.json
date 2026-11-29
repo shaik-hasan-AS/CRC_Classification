@@ -1,0 +1,189 @@
+{
+  "MedLite-CRC KD (Seed 42)": {
+    "checkpoint": "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt",
+    "resize_224": {
+      "9class_acc": 68.11,
+      "9class_7cls_macro_f1": 0.6847,
+      "7class_restricted_acc": 71.31,
+      "7class_restricted_macro_f1": 0.6717,
+      "muc_mus_spillover_pct": 12.55
+    },
+    "zeropad_224": {
+      "9class_acc": 14.29,
+      "9class_7cls_macro_f1": 0.0357,
+      "7class_restricted_acc": 14.29,
+      "7class_restricted_macro_f1": 0.0357,
+      "muc_mus_spillover_pct": 0.0
+    }
+  },
+  "MedLite-CRC KD (Seed 43)": {
+    "checkpoint": "outputs/checkpoints_kd_mobilenet_seed43/ckpt_epoch100_acc0.9957.pt",
+    "resize_224": {
+      "9class_acc": 61.85,
+      "9class_7cls_macro_f1": 0.6325,
+      "7class_restricted_acc": 68.62,
+      "7class_restricted_macro_f1": 0.6341,
+      "muc_mus_spillover_pct": 18.31
+    },
+    "zeropad_224": {
+      "9class_acc": 15.41,
+      "9class_7cls_macro_f1": 0.0572,
+      "7class_restricted_acc": 15.43,
+      "7class_restricted_macro_f1": 0.0573,
+      "muc_mus_spillover_pct": 0.78
+    }
+  },
+  "MedLite-CRC KD (Seed 44)": {
+    "checkpoint": "outputs/checkpoints_kd_mobilenet_seed44/ckpt_epoch106_acc0.9956.pt",
+    "resize_224": {
+      "9class_acc": 63.15,
+      "9class_7cls_macro_f1": 0.6368,
+      "7class_restricted_acc": 67.98,
+      "7class_restricted_macro_f1": 0.6322,
+      "muc_mus_spillover_pct": 13.94
+    },
+    "zeropad_224": {
+      "9class_acc": 14.4,
+      "9class_7cls_macro_f1": 0.0381,
+      "7class_restricted_acc": 14.4,
+      "7class_restricted_macro_f1": 0.038,
+      "muc_mus_spillover_pct": 0.18
+    }
+  },
+  "MedLite-CRC Abl3 (No KD, s42)": {
+    "checkpoint": "outputs/checkpoints_ablation_multiscale/ckpt_epoch195_acc0.9946.pt",
+    "resize_224": {
+      "9class_acc": 63.98,
+      "9class_7cls_macro_f1": 0.6554,
+      "7class_restricted_acc": 70.26,
+      "7class_restricted_macro_f1": 0.654,
+      "muc_mus_spillover_pct": 17.67
+    },
+    "zeropad_224": {
+      "9class_acc": 14.83,
+      "9class_7cls_macro_f1": 0.0467,
+      "7class_restricted_acc": 14.83,
+      "7class_restricted_macro_f1": 0.0467,
+      "muc_mus_spillover_pct": 0.18
+    }
+  },
+  "Baseline CNN + KD (Seed 42)": {
+    "checkpoint": "outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt",
+    "resize_224": {
+      "9class_acc": 66.72,
+      "9class_7cls_macro_f1": 0.684,
+      "7class_restricted_acc": 71.82,
+      "7class_restricted_macro_f1": 0.6799,
+      "muc_mus_spillover_pct": 14.63
+    },
+    "zeropad_224": {
+      "9class_acc": 17.65,
+      "9class_7cls_macro_f1": 0.0932,
+      "7class_restricted_acc": 17.65,
+      "7class_restricted_macro_f1": 0.0923,
+      "muc_mus_spillover_pct": 2.51
+    }
+  },
+  "Baseline CNN + KD (Seed 43)": {
+    "checkpoint": "outputs/checkpoints_kd_baseline_seed43/ckpt_epoch059_acc0.9935.pt",
+    "resize_224": {
+      "9class_acc": 70.86,
+      "9class_7cls_macro_f1": 0.7185,
+      "7class_restricted_acc": 74.54,
+      "7class_restricted_macro_f1": 0.7072,
+      "muc_mus_spillover_pct": 12.69
+    },
+    "zeropad_224": {
+      "9class_acc": 14.29,
+      "9class_7cls_macro_f1": 0.0358,
+      "7class_restricted_acc": 14.29,
+      "7class_restricted_macro_f1": 0.0357,
+      "muc_mus_spillover_pct": 0.25
+    }
+  },
+  "Baseline CNN + KD (Seed 44)": {
+    "checkpoint": "outputs/checkpoints_kd_baseline_seed44/ckpt_epoch056_acc0.9942.pt",
+    "resize_224": {
+      "9class_acc": 68.0,
+      "9class_7cls_macro_f1": 0.693,
+      "7class_restricted_acc": 72.41,
+      "7class_restricted_macro_f1": 0.6867,
+      "muc_mus_spillover_pct": 13.05
+    },
+    "zeropad_224": {
+      "9class_acc": 14.51,
+      "9class_7cls_macro_f1": 0.0403,
+      "7class_restricted_acc": 14.51,
+      "7class_restricted_macro_f1": 0.0403,
+      "muc_mus_spillover_pct": 0.0
+    }
+  },
+  "ShuffleNetV2 (Seed 42)": {
+    "checkpoint": "outputs/checkpoints_shufflenetv2/ckpt_epoch080_acc0.9918.pt",
+    "resize_224": {
+      "9class_acc": 50.58,
+      "9class_7cls_macro_f1": 0.5317,
+      "7class_restricted_acc": 59.36,
+      "7class_restricted_macro_f1": 0.5663,
+      "muc_mus_spillover_pct": 18.47
+    },
+    "zeropad_224": {
+      "9class_acc": 18.63,
+      "9class_7cls_macro_f1": 0.1054,
+      "7class_restricted_acc": 18.63,
+      "7class_restricted_macro_f1": 0.1054,
+      "muc_mus_spillover_pct": 0.0
+    }
+  },
+  "MobileNetV2 (Seed 42)": {
+    "checkpoint": "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt",
+    "resize_224": {
+      "9class_acc": 55.54,
+      "9class_7cls_macro_f1": 0.5634,
+      "7class_restricted_acc": 65.07,
+      "7class_restricted_macro_f1": 0.6103,
+      "muc_mus_spillover_pct": 16.32
+    },
+    "zeropad_224": {
+      "9class_acc": 9.17,
+      "9class_7cls_macro_f1": 0.1219,
+      "7class_restricted_acc": 10.17,
+      "7class_restricted_macro_f1": 0.1299,
+      "muc_mus_spillover_pct": 6.88
+    }
+  },
+  "EfficientNet-B0 (Seed 42)": {
+    "checkpoint": "outputs/checkpoints_efficientnetb0/ckpt_epoch053_acc0.9904.pt",
+    "resize_224": {
+      "9class_acc": 55.02,
+      "9class_7cls_macro_f1": 0.557,
+      "7class_restricted_acc": 60.96,
+      "7class_restricted_macro_f1": 0.5833,
+      "muc_mus_spillover_pct": 15.18
+    },
+    "zeropad_224": {
+      "9class_acc": 23.52,
+      "9class_7cls_macro_f1": 0.164,
+      "7class_restricted_acc": 23.52,
+      "7class_restricted_macro_f1": 0.1635,
+      "muc_mus_spillover_pct": 0.39
+    }
+  },
+  "ResNet-50 (Seed 42)": {
+    "checkpoint": "outputs/checkpoints_resnet50/ckpt_epoch036_acc0.9853.pt",
+    "resize_224": {
+      "9class_acc": 40.71,
+      "9class_7cls_macro_f1": 0.4014,
+      "7class_restricted_acc": 46.51,
+      "7class_restricted_macro_f1": 0.4235,
+      "muc_mus_spillover_pct": 18.95
+    },
+    "zeropad_224": {
+      "9class_acc": 22.42,
+      "9class_7cls_macro_f1": 0.1613,
+      "7class_restricted_acc": 22.42,
+      "7class_restricted_macro_f1": 0.1609,
+      "muc_mus_spillover_pct": 0.85
+    }
+  }
+}

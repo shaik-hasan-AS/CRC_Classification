@@ -1,0 +1,733 @@
+{
+  "methodology": {
+    "excluded_class": "BLD (mapped in raw STARC-9 prep to BACK; blood/hemorrhage, not empty glass slide background)",
+    "taxonomy_mappings": {
+      "FCT": "STR",
+      "NCS": "DEB",
+      "NOR": "NORM"
+    },
+    "aligned_classes_8": [
+      "ADI",
+      "DEB",
+      "LYM",
+      "MUC",
+      "MUS",
+      "NORM",
+      "STR",
+      "TUM"
+    ],
+    "legacy_raw_classes_9": [
+      "ADI",
+      "BACK",
+      "DEB",
+      "LYM",
+      "MUC",
+      "MUS",
+      "NORM",
+      "STR",
+      "TUM"
+    ]
+  },
+  "cohort_stats": {
+    "curated_tcga_20k": {
+      "n_total": 20000,
+      "n_non_bld": 18500,
+      "sizes": [
+        [
+          256,
+          256
+        ]
+      ],
+      "mean": [
+        0.6807000041007996,
+        0.5231000185012817,
+        0.6592000126838684
+      ],
+      "std": [
+        0.14219999313354492,
+        0.17249999940395355,
+        0.13950000703334808
+      ]
+    },
+    "stanford_large_54k": {
+      "n_total": 54000,
+      "n_non_bld": 48000,
+      "sizes": [
+        [
+          256,
+          256
+        ]
+      ],
+      "mean": [
+        0.6880000233650208,
+        0.5238000154495239,
+        0.6583999991416931
+      ],
+      "std": [
+        0.14350000023841858,
+        0.1695999950170517,
+        0.13729999959468842
+      ]
+    },
+    "stanford_small_18k": {
+      "n_total": 18000,
+      "n_non_bld": 16000,
+      "sizes": [
+        [
+          256,
+          256
+        ]
+      ],
+      "mean": [
+        0.7087000012397766,
+        0.554099977016449,
+        0.6800000071525574
+      ],
+      "std": [
+        0.1573999971151352,
+        0.19329999387264252,
+        0.1535000056028366
+      ]
+    }
+  },
+  "models": {
+    "MedLite-CRC KD (Seed 42)": {
+      "checkpoint": "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 55.35,
+        "macro_f1": 0.5315,
+        "weighted_f1": 0.532,
+        "9way_head_acc": 54.91,
+        "9way_head_macro_f1": 0.5298,
+        "9way_pred_back_pct": 0.72
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 58.16,
+          "macro_f1": 0.5411,
+          "weighted_f1": 0.5419,
+          "9way_head_acc": 56.51,
+          "9way_head_macro_f1": 0.5338,
+          "9way_pred_back_pct": 2.71
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 54.38,
+          "macro_f1": 0.5204,
+          "weighted_f1": 0.5204,
+          "9way_head_acc": 54.29,
+          "9way_head_macro_f1": 0.5197,
+          "9way_pred_back_pct": 0.13
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 54.98,
+          "macro_f1": 0.5293,
+          "weighted_f1": 0.5293,
+          "9way_head_acc": 54.91,
+          "9way_head_macro_f1": 0.5289,
+          "9way_pred_back_pct": 0.18
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 49.26,
+        "macro_f1": 0.4464,
+        "weighted_f1": 0.4512
+      },
+      "bld_prediction_distribution": {
+        "ADI": 31,
+        "BACK": 19,
+        "DEB": 6854,
+        "LYM": 41,
+        "MUC": 55,
+        "MUS": 48,
+        "NORM": 0,
+        "STR": 2336,
+        "TUM": 116
+      }
+    },
+    "MedLite-CRC KD (Seed 43)": {
+      "checkpoint": "outputs/checkpoints_kd_mobilenet_seed43/ckpt_epoch100_acc0.9957.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 56.26,
+        "macro_f1": 0.5445,
+        "weighted_f1": 0.5452,
+        "9way_head_acc": 56.08,
+        "9way_head_macro_f1": 0.5441,
+        "9way_pred_back_pct": 0.43
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 55.29,
+          "macro_f1": 0.5222,
+          "weighted_f1": 0.5244,
+          "9way_head_acc": 54.84,
+          "9way_head_macro_f1": 0.5215,
+          "9way_pred_back_pct": 1.45
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 56.42,
+          "macro_f1": 0.5429,
+          "weighted_f1": 0.5429,
+          "9way_head_acc": 56.31,
+          "9way_head_macro_f1": 0.5423,
+          "9way_pred_back_pct": 0.15
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 56.92,
+          "macro_f1": 0.5504,
+          "weighted_f1": 0.5504,
+          "9way_head_acc": 56.83,
+          "9way_head_macro_f1": 0.55,
+          "9way_pred_back_pct": 0.12
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 50.3,
+        "macro_f1": 0.4579,
+        "weighted_f1": 0.4629
+      },
+      "bld_prediction_distribution": {
+        "ADI": 5,
+        "BACK": 12,
+        "DEB": 6922,
+        "LYM": 26,
+        "MUC": 62,
+        "MUS": 24,
+        "NORM": 1,
+        "STR": 2021,
+        "TUM": 427
+      }
+    },
+    "MedLite-CRC KD (Seed 44)": {
+      "checkpoint": "outputs/checkpoints_kd_mobilenet_seed44/ckpt_epoch106_acc0.9956.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 58.99,
+        "macro_f1": 0.5749,
+        "weighted_f1": 0.5762,
+        "9way_head_acc": 58.77,
+        "9way_head_macro_f1": 0.5746,
+        "9way_pred_back_pct": 0.5
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 59.09,
+          "macro_f1": 0.5651,
+          "weighted_f1": 0.5698,
+          "9way_head_acc": 58.3,
+          "9way_head_macro_f1": 0.5628,
+          "9way_pred_back_pct": 1.99
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 58.86,
+          "macro_f1": 0.5697,
+          "weighted_f1": 0.5697,
+          "9way_head_acc": 58.8,
+          "9way_head_macro_f1": 0.5695,
+          "9way_pred_back_pct": 0.07
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 59.27,
+          "macro_f1": 0.5747,
+          "weighted_f1": 0.5747,
+          "9way_head_acc": 59.24,
+          "9way_head_macro_f1": 0.5746,
+          "9way_pred_back_pct": 0.05
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 52.79,
+        "macro_f1": 0.4862,
+        "weighted_f1": 0.492
+      },
+      "bld_prediction_distribution": {
+        "ADI": 9,
+        "BACK": 81,
+        "DEB": 6799,
+        "LYM": 215,
+        "MUC": 43,
+        "MUS": 173,
+        "NORM": 8,
+        "STR": 1869,
+        "TUM": 303
+      }
+    },
+    "MedLite-CRC Abl3 (No KD, s42)": {
+      "checkpoint": "outputs/checkpoints_ablation_multiscale/ckpt_epoch195_acc0.9946.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 55.12,
+        "macro_f1": 0.5314,
+        "weighted_f1": 0.5319,
+        "9way_head_acc": 54.94,
+        "9way_head_macro_f1": 0.5308,
+        "9way_pred_back_pct": 0.34
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 56.56,
+          "macro_f1": 0.536,
+          "weighted_f1": 0.5388,
+          "9way_head_acc": 55.94,
+          "9way_head_macro_f1": 0.5333,
+          "9way_pred_back_pct": 1.11
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 54.05,
+          "macro_f1": 0.5145,
+          "weighted_f1": 0.5145,
+          "9way_head_acc": 53.98,
+          "9way_head_macro_f1": 0.5143,
+          "9way_pred_back_pct": 0.13
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 56.67,
+          "macro_f1": 0.5499,
+          "weighted_f1": 0.5499,
+          "9way_head_acc": 56.64,
+          "9way_head_macro_f1": 0.5497,
+          "9way_pred_back_pct": 0.06
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 49.27,
+        "macro_f1": 0.4404,
+        "weighted_f1": 0.445
+      },
+      "bld_prediction_distribution": {
+        "ADI": 13,
+        "BACK": 1,
+        "DEB": 5917,
+        "LYM": 2798,
+        "MUC": 135,
+        "MUS": 23,
+        "NORM": 15,
+        "STR": 533,
+        "TUM": 65
+      }
+    },
+    "Baseline CNN + KD (Seed 42)": {
+      "checkpoint": "outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 56.37,
+        "macro_f1": 0.5459,
+        "weighted_f1": 0.5467,
+        "9way_head_acc": 56.16,
+        "9way_head_macro_f1": 0.5454,
+        "9way_pred_back_pct": 0.45
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 58.89,
+          "macro_f1": 0.5608,
+          "weighted_f1": 0.5629,
+          "9way_head_acc": 57.99,
+          "9way_head_macro_f1": 0.5581,
+          "9way_pred_back_pct": 1.89
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 55.25,
+          "macro_f1": 0.5315,
+          "weighted_f1": 0.5315,
+          "9way_head_acc": 55.23,
+          "9way_head_macro_f1": 0.5314,
+          "9way_pred_back_pct": 0.03
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 56.84,
+          "macro_f1": 0.5499,
+          "weighted_f1": 0.5499,
+          "9way_head_acc": 56.83,
+          "9way_head_macro_f1": 0.5498,
+          "9way_pred_back_pct": 0.03
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 50.41,
+        "macro_f1": 0.4622,
+        "weighted_f1": 0.4673
+      },
+      "bld_prediction_distribution": {
+        "ADI": 19,
+        "BACK": 45,
+        "DEB": 5151,
+        "LYM": 420,
+        "MUC": 111,
+        "MUS": 171,
+        "NORM": 1,
+        "STR": 3140,
+        "TUM": 442
+      }
+    },
+    "Baseline CNN + KD (Seed 43)": {
+      "checkpoint": "outputs/checkpoints_kd_baseline_seed43/ckpt_epoch059_acc0.9935.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 57.22,
+        "macro_f1": 0.5564,
+        "weighted_f1": 0.5571,
+        "9way_head_acc": 56.81,
+        "9way_head_macro_f1": 0.5549,
+        "9way_pred_back_pct": 0.7
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 58.69,
+          "macro_f1": 0.554,
+          "weighted_f1": 0.5553,
+          "9way_head_acc": 56.95,
+          "9way_head_macro_f1": 0.5463,
+          "9way_pred_back_pct": 2.91
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 56.63,
+          "macro_f1": 0.5518,
+          "weighted_f1": 0.5518,
+          "9way_head_acc": 56.59,
+          "9way_head_macro_f1": 0.5516,
+          "9way_pred_back_pct": 0.06
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 57.3,
+          "macro_f1": 0.5571,
+          "weighted_f1": 0.5571,
+          "9way_head_acc": 57.28,
+          "9way_head_macro_f1": 0.557,
+          "9way_pred_back_pct": 0.03
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 50.98,
+        "macro_f1": 0.4686,
+        "weighted_f1": 0.4737
+      },
+      "bld_prediction_distribution": {
+        "ADI": 44,
+        "BACK": 33,
+        "DEB": 6306,
+        "LYM": 376,
+        "MUC": 50,
+        "MUS": 236,
+        "NORM": 2,
+        "STR": 2403,
+        "TUM": 50
+      }
+    },
+    "Baseline CNN + KD (Seed 44)": {
+      "checkpoint": "outputs/checkpoints_kd_baseline_seed44/ckpt_epoch056_acc0.9942.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 57.23,
+        "macro_f1": 0.5511,
+        "weighted_f1": 0.5521,
+        "9way_head_acc": 56.7,
+        "9way_head_macro_f1": 0.5494,
+        "9way_pred_back_pct": 0.96
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 58.12,
+          "macro_f1": 0.5431,
+          "weighted_f1": 0.5455,
+          "9way_head_acc": 56.34,
+          "9way_head_macro_f1": 0.5355,
+          "9way_pred_back_pct": 3.11
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 56.68,
+          "macro_f1": 0.547,
+          "weighted_f1": 0.547,
+          "9way_head_acc": 56.51,
+          "9way_head_macro_f1": 0.5464,
+          "9way_pred_back_pct": 0.31
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 57.86,
+          "macro_f1": 0.5565,
+          "weighted_f1": 0.5565,
+          "9way_head_acc": 57.69,
+          "9way_head_macro_f1": 0.5562,
+          "9way_pred_back_pct": 0.44
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 51.1,
+        "macro_f1": 0.4694,
+        "weighted_f1": 0.4743
+      },
+      "bld_prediction_distribution": {
+        "ADI": 23,
+        "BACK": 230,
+        "DEB": 4970,
+        "LYM": 484,
+        "MUC": 62,
+        "MUS": 396,
+        "NORM": 5,
+        "STR": 2366,
+        "TUM": 964
+      }
+    },
+    "ShuffleNetV2 (Seed 42)": {
+      "checkpoint": "outputs/checkpoints_shufflenetv2/ckpt_epoch080_acc0.9918.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 62.7,
+        "macro_f1": 0.6016,
+        "weighted_f1": 0.6028,
+        "9way_head_acc": 62.04,
+        "9way_head_macro_f1": 0.5988,
+        "9way_pred_back_pct": 1.1
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 61.42,
+          "macro_f1": 0.5787,
+          "weighted_f1": 0.5849,
+          "9way_head_acc": 60.12,
+          "9way_head_macro_f1": 0.5737,
+          "9way_pred_back_pct": 2.46
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 63.84,
+          "macro_f1": 0.6176,
+          "weighted_f1": 0.6176,
+          "9way_head_acc": 63.39,
+          "9way_head_macro_f1": 0.615,
+          "9way_pred_back_pct": 0.65
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 60.74,
+          "macro_f1": 0.5849,
+          "weighted_f1": 0.5849,
+          "9way_head_acc": 60.22,
+          "9way_head_macro_f1": 0.5823,
+          "9way_pred_back_pct": 0.88
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 55.82,
+        "macro_f1": 0.513,
+        "weighted_f1": 0.5187
+      },
+      "bld_prediction_distribution": {
+        "ADI": 2,
+        "BACK": 168,
+        "DEB": 7300,
+        "LYM": 211,
+        "MUC": 70,
+        "MUS": 102,
+        "NORM": 36,
+        "STR": 1598,
+        "TUM": 13
+      }
+    },
+    "MobileNetV2 (Seed 42)": {
+      "checkpoint": "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 56.98,
+        "macro_f1": 0.5694,
+        "weighted_f1": 0.5705,
+        "9way_head_acc": 56.36,
+        "9way_head_macro_f1": 0.5681,
+        "9way_pred_back_pct": 1.63
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 56.38,
+          "macro_f1": 0.5451,
+          "weighted_f1": 0.5487,
+          "9way_head_acc": 55.99,
+          "9way_head_macro_f1": 0.5457,
+          "9way_pred_back_pct": 1.34
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 57.38,
+          "macro_f1": 0.5765,
+          "weighted_f1": 0.5765,
+          "9way_head_acc": 56.61,
+          "9way_head_macro_f1": 0.5738,
+          "9way_pred_back_pct": 1.94
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 56.48,
+          "macro_f1": 0.5644,
+          "weighted_f1": 0.5644,
+          "9way_head_acc": 56.03,
+          "9way_head_macro_f1": 0.5629,
+          "9way_pred_back_pct": 1.01
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 50.86,
+        "macro_f1": 0.4851,
+        "weighted_f1": 0.4903
+      },
+      "bld_prediction_distribution": {
+        "ADI": 11,
+        "BACK": 290,
+        "DEB": 7192,
+        "LYM": 383,
+        "MUC": 114,
+        "MUS": 94,
+        "NORM": 0,
+        "STR": 1384,
+        "TUM": 32
+      }
+    },
+    "EfficientNet-B0 (Seed 42)": {
+      "checkpoint": "outputs/checkpoints_efficientnetb0/ckpt_epoch053_acc0.9904.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 61.04,
+        "macro_f1": 0.5937,
+        "weighted_f1": 0.5945,
+        "9way_head_acc": 59.61,
+        "9way_head_macro_f1": 0.5901,
+        "9way_pred_back_pct": 2.85
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 60.47,
+          "macro_f1": 0.5839,
+          "weighted_f1": 0.5864,
+          "9way_head_acc": 58.43,
+          "9way_head_macro_f1": 0.5792,
+          "9way_pred_back_pct": 4.68
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 61.66,
+          "macro_f1": 0.5993,
+          "weighted_f1": 0.5993,
+          "9way_head_acc": 60.52,
+          "9way_head_macro_f1": 0.5957,
+          "9way_pred_back_pct": 2.18
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 59.82,
+          "macro_f1": 0.5709,
+          "weighted_f1": 0.5709,
+          "9way_head_acc": 58.27,
+          "9way_head_macro_f1": 0.5661,
+          "9way_pred_back_pct": 2.72
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 53.54,
+        "macro_f1": 0.4967,
+        "weighted_f1": 0.5022
+      },
+      "bld_prediction_distribution": {
+        "ADI": 0,
+        "BACK": 75,
+        "DEB": 8730,
+        "LYM": 269,
+        "MUC": 101,
+        "MUS": 64,
+        "NORM": 2,
+        "STR": 170,
+        "TUM": 89
+      }
+    },
+    "ResNet-50 (Seed 42)": {
+      "checkpoint": "outputs/checkpoints_resnet50/ckpt_epoch036_acc0.9853.pt",
+      "aligned_8cls_combined_82500": {
+        "n": 82500,
+        "acc": 58.22,
+        "macro_f1": 0.5558,
+        "weighted_f1": 0.556,
+        "9way_head_acc": 57.95,
+        "9way_head_macro_f1": 0.555,
+        "9way_pred_back_pct": 0.55
+      },
+      "aligned_8cls_cohorts": {
+        "curated_tcga_20k": {
+          "n": 18500,
+          "acc": 54.72,
+          "macro_f1": 0.515,
+          "weighted_f1": 0.514,
+          "9way_head_acc": 54.0,
+          "9way_head_macro_f1": 0.5125,
+          "9way_pred_back_pct": 1.45
+        },
+        "stanford_large_54k": {
+          "n": 48000,
+          "acc": 59.92,
+          "macro_f1": 0.5742,
+          "weighted_f1": 0.5742,
+          "9way_head_acc": 59.77,
+          "9way_head_macro_f1": 0.5736,
+          "9way_pred_back_pct": 0.28
+        },
+        "stanford_small_18k": {
+          "n": 16000,
+          "acc": 57.16,
+          "macro_f1": 0.5422,
+          "weighted_f1": 0.5422,
+          "9way_head_acc": 57.03,
+          "9way_head_macro_f1": 0.5418,
+          "9way_pred_back_pct": 0.33
+        }
+      },
+      "raw_9cls_combined_92k": {
+        "n": 92000,
+        "acc": 52.0,
+        "macro_f1": 0.4668,
+        "weighted_f1": 0.4715
+      },
+      "bld_prediction_distribution": {
+        "ADI": 6,
+        "BACK": 33,
+        "DEB": 8643,
+        "LYM": 364,
+        "MUC": 121,
+        "MUS": 75,
+        "NORM": 23,
+        "STR": 117,
+        "TUM": 118
+      }
+    }
+  }
+}
