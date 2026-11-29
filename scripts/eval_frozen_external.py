@@ -1,4 +1,6 @@
 import argparse
+import csv
+import gzip
 import json
 import os
 import sys
@@ -171,10 +173,113 @@ def compute_aligned8_block(logits, labels):
     return res_8
 
 
-def eval_starc9(device, tf_cfg, specs):
+def _cohort_from_audit_name(name):
+    mapping = {
+        "STARC_TCGA20K": "curated_tcga_20k",
+        "STARC_STANL54K": "stanford_large_54k",
+        "STARC_STANS18K": "stanford_small_18k",
+    }
+    if name not in mapping:
+        raise ValueError(f"Unknown cohort name in duplicate audit: {name!r}")
+    return mapping[name]
+
+
+def _audit_endpoint_key(cohort_code, audit_path):
+    """Key an audit path by cohort, mapped class folder, and original filename."""
+    q = Path(audit_path)
+    filename = q.name.split("__", 1)[-1]
+    return (_cohort_from_audit_name(cohort_code), q.parent.name, filename)
+
+
+def build_starc9_dedup_keep_mask(mapped_samples, cohorts, raw_classes, duplicate_pairs_path):
+    """Return a deterministic keep mask; fail closed if any audit endpoint is unmatched."""
+    required = {"scope", "cohort_a", "path_a", "cohort_b", "path_b", "sha1_a", "sha1_b", "dhash_a", "dhash_b"}
+    with open(duplicate_pairs_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        missing = required - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"Duplicate audit is missing required columns: {sorted(missing)}")
+        audit_rows = list(reader)
+    if not audit_rows:
+        raise ValueError("Duplicate audit contains no duplicate pairs")
+    for row in audit_rows:
+        if row["sha1_a"] != row["sha1_b"] or row["dhash_a"] != row["dhash_b"]:
+            raise ValueError("Duplicate audit contains a pair without matching SHA-1 and dHash values")
+
+    # Evaluation ImageFolder samples are indexed by cohort/class/filename. The audit
+    # paths come from the unpacked source tree, so directory prefixes are not used.
+    lookup = {}
+    for i, ((path, y), cohort) in enumerate(zip(mapped_samples, cohorts)):
+        key = (str(cohort), raw_classes[y], Path(path).name.split("__", 1)[-1])
+        if key in lookup:
+            raise ValueError(f"Ambiguous evaluation sample key {key}: {lookup[key]} and {i}")
+        lookup[key] = i
+
+    priority = {"curated_tcga_20k": 0, "stanford_large_54k": 1, "stanford_small_18k": 2}
+    drop = set()
+    seen_endpoints = set()
+    resolved_pairs = []
+    for row in audit_rows:
+        ka = _audit_endpoint_key(row["cohort_a"], row["path_a"])
+        kb = _audit_endpoint_key(row["cohort_b"], row["path_b"])
+        if ka in seen_endpoints or kb in seen_endpoints or ka == kb:
+            raise ValueError(f"Duplicate audit pairs are not disjoint: {ka} / {kb}")
+        seen_endpoints.update((ka, kb))
+        if ka not in lookup or kb not in lookup:
+            raise ValueError(
+                "Could not map duplicate-audit endpoint to the evaluation dataset. "
+                f"Missing key(s): {[k for k in (ka, kb) if k not in lookup]}"
+            )
+        ia, ib = lookup[ka], lookup[kb]
+        if mapped_samples[ia][1] != mapped_samples[ib][1]:
+            raise ValueError(f"Duplicate pair has inconsistent mapped labels: {ka} vs {kb}")
+        if row["sha1_a"] != row["sha1_b"] or row["dhash_a"] != row["dhash_b"]:
+            raise ValueError(f"Hash mismatch for duplicate pair: {ka} vs {kb}")
+        # Retain TCGA over Stanford-Large over Stanford-Small for cross-cohort
+        # pairs; within a cohort retain the lexicographically smaller full path.
+        ca, cb = ka[0], kb[0]
+        if ca != cb:
+            keep_i, drop_i = (ia, ib) if priority[ca] < priority[cb] else (ib, ia)
+        else:
+            keep_i, drop_i = (ia, ib) if str(mapped_samples[ia][0]) <= str(mapped_samples[ib][0]) else (ib, ia)
+        if drop_i in drop:
+            raise ValueError(f"Duplicate audit is not a set of disjoint pairs; repeated endpoint index {drop_i}")
+        if keep_i in drop:
+            raise ValueError(f"Duplicate audit creates conflicting representative for index {keep_i}")
+        drop.add(drop_i)
+        resolved_pairs.append({"scope": row["scope"], "keep_index": int(keep_i), "drop_index": int(drop_i),
+                               "keep_path": str(mapped_samples[keep_i][0]),
+                               "drop_path": str(mapped_samples[drop_i][0]), "sha1": row["sha1_a"]})
+
+    keep = np.ones(len(mapped_samples), dtype=bool)
+    keep[list(drop)] = False
+    return keep, resolved_pairs
+
+
+def _write_starc9_prediction_rows(writer, label, mapped_samples, cohorts, logits, labels):
+    preds9 = logits.argmax(axis=1)
+    sub = logits[:, STARC9_ALIGNED_8_IDX]
+    preds8 = np.array([STARC9_ALIGNED_8_IDX[j] for j in sub.argmax(axis=1)])
+    for i, ((path, _), cohort, y, p9, p8) in enumerate(zip(mapped_samples, cohorts, labels, preds9, preds8)):
+        writer.writerow({
+            "model": label,
+            "sample_index": i,
+            "path": str(path),
+            "cohort": str(cohort),
+            "true_label": CRC_CLASSES[int(y)],
+            "pred_9way": CRC_CLASSES[int(p9)],
+            "pred_8way_restricted": CRC_CLASSES[int(p8)],
+        })
+
+
+def eval_starc9(device, tf_cfg, specs, predictions_path, duplicate_pairs_path, dedup_output_path):
     raw_ds = ImageFolder("data/STARC-9-10percent/val")
     mapped_samples = [(p, CLASS_TO_IDX[raw_ds.classes[y]]) for p, y in raw_ds.samples]
     cohorts = np.array([Path(p).name.split("__")[0] for p, _ in mapped_samples])
+    raw_classes = raw_ds.classes
+    keep_mask, resolved_pairs = build_starc9_dedup_keep_mask(
+        mapped_samples, cohorts, raw_classes, duplicate_pairs_path
+    )
     tf_resize = get_val_transforms(tf_cfg)
     ds = ResizeDS(mapped_samples, tf_resize)
     loader = DataLoader(
@@ -217,53 +322,106 @@ def eval_starc9(device, tf_cfg, specs):
         "cohort_stats": stats,
         "models": {},
     }
-    for label, cfg_p, ckpt_p in specs:
-        with open(cfg_p) as f:
-            mc = yaml.safe_load(f)
-        m = build_model(mc).to(device)
-        load_checkpoint(ckpt_p, m)
-        logits, labels = predict_logits(m, loader, device)
-        preds_9 = logits.argmax(axis=1)
-
-        # Aligned 8-class metrics (combined + per-cohort)
-        aligned_comb = compute_aligned8_block(logits, labels)
-        aligned_cohorts = {}
-        raw_cohorts = {}
-        for coh in ["curated_tcga_20k", "stanford_large_54k", "stanford_small_18k"]:
-            mask = cohorts == coh
-            aligned_cohorts[coh] = compute_aligned8_block(logits[mask], labels[mask])
-            raw_cohorts[coh] = compute_metrics_for_labels(labels[mask], preds_9[mask], CRC_CLASSES, list(range(9)))
-
-        raw_comb = compute_metrics_for_labels(labels, preds_9, CRC_CLASSES, list(range(9)))
-        bld_mask = labels == CLASS_TO_IDX["BACK"]
-        bld_pred_dist = {
-            CRC_CLASSES[i]: int((preds_9[bld_mask] == i).sum()) for i in range(9)
+    os.makedirs(os.path.dirname(predictions_path) or ".", exist_ok=True)
+    with gzip.open(predictions_path, "wt", newline="", encoding="utf-8") as pred_file:
+        pred_writer = csv.DictWriter(pred_file, fieldnames=[
+            "model", "sample_index", "path", "cohort", "true_label", "pred_9way", "pred_8way_restricted"
+        ])
+        pred_writer.writeheader()
+        dedup_out = {
+            "deduplication_policy": {
+                "basis": "exact decoded-RGB SHA-1 duplicate pairs from the supplied audit CSV",
+                "representative_priority": ["curated_tcga_20k", "stanford_large_54k", "stanford_small_18k"],
+                "within_cohort_tie_break": "lexicographically smaller evaluation path retained",
+                "original_metrics_preserved": True,
+                "duplicate_pairs": len(resolved_pairs),
+                "removed_samples": int((~keep_mask).sum()),
+                "removed_by_scope": {
+                    scope: sum(x["scope"] == scope for x in resolved_pairs)
+                    for scope in sorted({x["scope"] for x in resolved_pairs})
+                },
+                "pairs": resolved_pairs,
+            },
+            "models": {},
         }
+        for label, cfg_p, ckpt_p in specs:
+            with open(cfg_p) as f:
+                mc = yaml.safe_load(f)
+            m = build_model(mc).to(device)
+            load_checkpoint(ckpt_p, m)
+            logits, labels = predict_logits(m, loader, device)
+            preds_9 = logits.argmax(axis=1)
+            _write_starc9_prediction_rows(pred_writer, label, mapped_samples, cohorts, logits, labels)
 
-        out["models"][label] = {
-            "checkpoint": ckpt_p,
-            "aligned_8cls": {"combined_82500": aligned_comb, "cohorts": aligned_cohorts},
-            "raw_9cls_with_bld_confounded": {"combined_92k": raw_comb, "cohorts": raw_cohorts},
-            "bld_prediction_distribution": bld_pred_dist,
-        }
-        print(
-            f"  {label:30s} | Aligned8(82.5K): Restr={aligned_comb['acc']:5.2f}% (F1={aligned_comb['macro_f1']:.4f}), 9way={aligned_comb['9way_head_acc']:5.2f}%"
-            f" | TCGA(18.5K)={aligned_cohorts['curated_tcga_20k']['acc']:5.2f}% ({aligned_cohorts['curated_tcga_20k']['macro_f1']:.4f})"
-            f" | StanL(48K)={aligned_cohorts['stanford_large_54k']['acc']:5.2f}% ({aligned_cohorts['stanford_large_54k']['macro_f1']:.4f})"
-            f" | StanS(16K)={aligned_cohorts['stanford_small_18k']['acc']:5.2f}% ({aligned_cohorts['stanford_small_18k']['macro_f1']:.4f})",
-            flush=True,
-        )
+            # Separate deduplicated sensitivity analysis; the original benchmark above
+            # remains computed on every original sample and is not overwritten.
+            dedup_mask = keep_mask & (labels != CLASS_TO_IDX["BACK"])
+            dedup_combined = compute_aligned8_block(logits[dedup_mask], labels[dedup_mask])
+            dedup_cohorts = {}
+            for coh in ["curated_tcga_20k", "stanford_large_54k", "stanford_small_18k"]:
+                cmask = keep_mask & (cohorts == coh)
+                dedup_cohorts[coh] = compute_aligned8_block(logits[cmask], labels[cmask])
+            dedup_out["models"][label] = {
+                "checkpoint": ckpt_p,
+                "aligned_8cls_deduplicated": {
+                    "combined": dedup_combined,
+                    "cohorts": dedup_cohorts,
+                },
+                "sample_counts": {
+                    "original_total": int(len(labels)),
+                    "deduplicated_total": int(keep_mask.sum()),
+                    "original_non_bld": int((labels != CLASS_TO_IDX["BACK"]).sum()),
+                    "deduplicated_non_bld": int(dedup_mask.sum()),
+                },
+            }
 
+            # Aligned 8-class metrics (combined + per-cohort)
+            aligned_comb = compute_aligned8_block(logits, labels)
+            aligned_cohorts = {}
+            raw_cohorts = {}
+            for coh in ["curated_tcga_20k", "stanford_large_54k", "stanford_small_18k"]:
+                mask = cohorts == coh
+                aligned_cohorts[coh] = compute_aligned8_block(logits[mask], labels[mask])
+                raw_cohorts[coh] = compute_metrics_for_labels(labels[mask], preds_9[mask], CRC_CLASSES, list(range(9)))
+
+            raw_comb = compute_metrics_for_labels(labels, preds_9, CRC_CLASSES, list(range(9)))
+            bld_mask = labels == CLASS_TO_IDX["BACK"]
+            bld_pred_dist = {
+                CRC_CLASSES[i]: int((preds_9[bld_mask] == i).sum()) for i in range(9)
+            }
+
+            out["models"][label] = {
+                "checkpoint": ckpt_p,
+                "aligned_8cls": {"combined_82500": aligned_comb, "cohorts": aligned_cohorts},
+                "raw_9cls_with_bld_confounded": {"combined_92k": raw_comb, "cohorts": raw_cohorts},
+                "bld_prediction_distribution": bld_pred_dist,
+            }
+            print(
+                f"  {label:30s} | Aligned8(82.5K): Restr={aligned_comb['acc']:5.2f}% (F1={aligned_comb['macro_f1']:.4f}), 9way={aligned_comb['9way_head_acc']:5.2f}%"
+                f" | TCGA(18.5K)={aligned_cohorts['curated_tcga_20k']['acc']:5.2f}% ({aligned_cohorts['curated_tcga_20k']['macro_f1']:.4f})"
+                f" | StanL(48K)={aligned_cohorts['stanford_large_54k']['acc']:5.2f}% ({aligned_cohorts['stanford_large_54k']['macro_f1']:.4f})"
+                f" | StanS(16K)={aligned_cohorts['stanford_small_18k']['acc']:5.2f}% ({aligned_cohorts['stanford_small_18k']['macro_f1']:.4f})",
+                flush=True,
+            )
     os.makedirs("results", exist_ok=True)
     out_path = "results/frozen_starc9_eval.json"
     with open(out_path, "w") as f:
         json.dump(out, f, indent=2)
     print(f"Saved {out_path}", flush=True)
 
+    os.makedirs(os.path.dirname(dedup_output_path) or ".", exist_ok=True)
+    with open(dedup_output_path, "w") as f:
+        json.dump(dedup_out, f, indent=2)
+    print(f"Saved deduplicated sensitivity results: {dedup_output_path}", flush=True)
+    print(f"Saved per-image predictions: {predictions_path}", flush=True)
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", choices=["crc5000", "starc9"], default="crc5000")
+    parser.add_argument("--starc9-predictions", default="results/starc9_per_image_predictions.csv.gz")
+    parser.add_argument("--duplicate-pairs", default="results/starc9_duplicate_pairs.csv")
+    parser.add_argument("--dedup-output", default="results/frozen_starc9_dedup_sensitivity.json")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -286,7 +444,7 @@ def main():
     ]
 
     if args.dataset == "starc9":
-        eval_starc9(device, tf_cfg, specs)
+        eval_starc9(device, tf_cfg, specs, args.starc9_predictions, args.duplicate_pairs, args.dedup_output)
         return
 
     raw_ds = ImageFolder("data/CRC-5000_mapped")
