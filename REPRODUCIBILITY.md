@@ -69,17 +69,22 @@ Datasets are **not** tracked in Git (`data/*/` is excluded in `.gitignore`).
 - **Canonical Seed-42 KD Model:**
   - Config: `configs/kd_mobilenet_teacher.yaml` (`epochs: 60`, `batch_size: 64`, `AdamW`, `lr: 0.001`, `warmup_epochs: 3`, `early_stopping_patience: 15`, `kd_temperature: 3.0`, `kd_alpha: 0.4`, teacher `outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt`, `use_foreground_masking: true` during training).
   - Checkpoint: `outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt` (99.46% NCT-100K val; **96.27%** unmasked on `CRC-VAL-HE-7K`).
-- **3-Seed KD Runs (Seeds 42, 43, 44):**
-  - **Seed 42** used the original `60`-epoch cap (`configs/kd_mobilenet_teacher.yaml`), reaching `96.27%`.
-  - **Seeds 43 & 44** (Sep 21–22, 2026) used the same config with `epochs: 200` and early stopping (`patience=15`), stopping at **epoch 116** (seed 43, best checkpoint epoch 100, `96.44%`) and **epoch 122** (seed 44, best checkpoint epoch 106, `96.70%`). Three-seed mean: **96.47% ± 0.22%** (Macro-F1: **0.9537 ± 0.0053**).
-- **Distilled Baseline CNN (Revision Experiment, Single Seed 42):**
-  - Config: `configs/kd_baseline_seed42.yaml` (`use_stain_norm: false`, `use_multiscale: false`, `0.453M` params, `epochs: 60`, `seed: 42`, MobileNetV2 teacher).
-  - Command:
+- **3-Seed KD Runs (Canonical 60-Epoch Protocol — Seeds 42, 43, 44):**
+  - All five controlled 3-seed KD families share the identical **60-epoch** budget, `MobileNetV2` teacher (`ckpt_epoch057_acc0.9918.pt`, `T=3.0`, `alpha=0.4`), `AdamW` (`lr: 0.001`, `warmup_epochs: 3`, `patience: 15`), and `NCT-CRC-HE-100K` preprocessing/augmentation:
+    - **MedLite-CRC + KD (`0.482M`, `482,095` params):** `configs/kd_mobilenet_teacher.yaml` (`42`), `configs/kd_mobilenet_seed43_final60.yaml` (`43`), `configs/kd_mobilenet_seed44_final60.yaml` (`44`) → Unmasked Mean **`95.73% ± 0.61%`** (`96.27%`, `95.07%`, `95.85%`; Macro-F1 `0.9437 ± 0.0084`); Masked `0.85` Mean **`95.73% ± 0.28%`**. *(Note: Earlier Sep 21–22 200-epoch `200`-cap runs early-stopped at epochs 116/122 with `96.44%`/`96.70%`; the 60-epoch runs replace them for strict epoch-budget parity.)*
+    - **Width-Only CNN + KD (`0.481M`, `480,588` params, `base_channels: 33`):** `configs/kd_width_only_seed{42,43,44}.yaml` (`use_stain_norm: false`, `use_multiscale: false`, `attention_type: none`) → Unmasked Mean **`95.71% ± 0.44%`** (`95.21%`, `95.85%`, `96.06%`).
+    - **Baseline CNN + KD (`0.453M`, `452,585` params, `base_channels: 32`):** `configs/kd_baseline_seed{42,43,44}.yaml` → Unmasked Mean **`95.66% ± 0.08%`** (`95.63%`, `95.75%`, `95.60%`).
+    - **Coordinate Attention + KD (`0.488M`, `488,255` params):** `configs/kd_coord_seed{42,43,44}.yaml` (`attention_type: coord`) → Unmasked Mean **`95.26% ± 0.35%`** (`95.08%`, `95.03%`, `95.67%`).
+    - **SEBlock + KD (`0.490M`, `490,287` params):** `configs/kd_seblock_seed{42,43,44}.yaml` (`use_se_block: true`, `attention_type: se`) → Unmasked Mean **`95.19% ± 0.20%`** (`95.11%`, `95.42%`, `95.04%`).
+  - Recompute all 60-epoch tables, per-class metrics, and statistical tests on CPU directly from the Git-tracked paired prediction CSVs (`results/final60_paired_predictions_*.csv`) without GPUs or raw datasets:
     ```bash
-    python train.py --config configs/kd_baseline_seed42.yaml
-    python evaluate.py --config configs/config.yaml --checkpoint outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt
+    python scripts/recompute_final60_stats.py --from-paired
     ```
-  - Result: `99.35%` NCT-100K val, **95.63%** unmasked (`0.9435` Macro-F1) and **95.77%** masked at threshold `0.85` (`0.9473` Macro-F1) on `CRC-VAL-HE-7K`.
+  - Re-run training from scratch:
+    ```bash
+    python scripts/run_medlite_final60.py
+    python scripts/run_controlled_kd.py --configs configs/kd_baseline_seed*.yaml configs/kd_width_only_seed*.yaml configs/kd_seblock_seed*.yaml configs/kd_coord_seed*.yaml
+    ```
 - **Single-Seed Baselines (`seed: 42`):**
   - Configs: `configs/baseline_mobilenetv2.yaml`, `configs/baseline_efficientnetb0.yaml`, `configs/baseline_shufflenetv2.yaml`, `configs/baseline_resnet50.yaml`, `configs/baseline_mobilenetv3small.yaml`.
   - Note on test-time masking: Baselines were trained/evaluated in May 2026 prior to `ForegroundMasking` (`commit fe726c5`, July 12). When evaluating with `evaluate.py`, pass `configs/config.yaml` (`use_foreground_masking: false`) so `data/transforms.py`'s `aug.get("use_foreground_masking", True)` default does not inadvertently apply masking.
@@ -120,11 +125,11 @@ Datasets are **not** tracked in Git (`data/*/` is excluded in `.gitignore`).
 
 ## 6. Grouped-Split Definitions (Downstream Transfer)
 
-- **Configs:** `configs/grouped_crc5000.yaml`, `configs/grouped_ebhi.yaml`, `configs/grouped_hgd.yaml`
+- **Configs:** `configs/grouped_crc5000.yaml`, `configs/grouped_ebhi.yaml`, `configs/grouped_hgd_fixed.yaml`
 - **Command:**
   ```bash
   python scripts/train_grouped_transfer.py \
-      --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd.yaml \
+      --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd_fixed.yaml \
       --save_csv
   ```
 - **Group partitioning (zero group overlap between Train, Val, and Test; early stopping on Val only):**
@@ -134,5 +139,27 @@ Datasets are **not** tracked in Git (`data/*/` is excluded in `.gitignore`).
      - Test (2 slides: `09, 10`): 471 images (all 7 classes).
   2. **EBHI-SEG (6 classes, 2,228 biopsy `image/` PNGs):** Grouped by case-ID filename prefix (e.g., `GT2001837`, case-insensitive) via greedy stratified group splitting (`70/15/15`, seed `42`).
      - Train: 1,530 images (296 prefixes) | Val: 347 images (27 prefixes) | Test: 351 images (31 prefixes); all 6 classes present in all three splits.
-  3. **CRC-HGD-v1 (5 classes, 1,914 images):** Grouped by `CASE_<ID>` for Grades 1–3 (`01_CRC_G1_16130_10x_1.jpg` → `CASE_16130`), `MIXED_M1`..`MIXED_M7` for `Mixed_Normal_Tumoral_Colon`, and `NORM_01`/`NORM_02` for `Normal_Colon` (pinned to Train/Test since only 2 normal cases exist).
-     - Train: 1,331 images (126 groups, all 5 classes) | Val: 288 images (19 groups, 4 classes) | Test: 295 images (18 groups, all 5 classes).
+  3. **CRC-HGD-v1 (5 classes, 1,914 images, fixed regex `r"CRC_G\d+__?(\d+)_"`):** Grouped by `CASE_<ID>` for Grades 1–3, `MIXED_M1`..`MIXED_M7` for `Mixed_Normal_Tumoral_Colon`, and `NORM_01`/`NORM_02` for `Normal_Colon`.
+     - Train: 1,330 images (125 groups) | Val: 289 images (18 groups) | Test: 295 images (18 groups); Scratch `47.80%` vs. Pretrained `54.92%` (exact McNemar `p=0.0375`).
+
+---
+
+## 7. STARC-9 Deduplication Sensitivity & x86_64 CPU Peak RSS
+
+- **STARC-9 Duplicate Sensitivity (`results/frozen_starc9_dedup_sensitivity.json`):**
+  - Identified 89 disjoint SHA-1 & dHash duplicate pairs (`13` cross-cohort, `76` within-cohort; `results/starc9_duplicate_pairs.csv`). Re-evaluating `82,430` deduplicated aligned images (down from `82,500`) preserves all 11 model rankings with max accuracy delta `0.03 pp`.
+- **x86_64 CPU Peak RSS (`results/onnx_cpu_peak_memory.csv`):**
+  - Measured in isolated single-threaded ONNX Runtime `1.32.0` subprocesses (`AMD Ryzen 7 7840HS`, `batch_size=1`): `MedLite-CRC (KD Seed 42)` uses `81.80 MiB` peak RSS (`INT8`) / `114.36 MiB` (`FP32`).
+
+---
+
+## 8. Frozen Final-60 External Validation (`CRC-5000` & `STARC-9`, Seeds `42, 43, 44`)
+
+Evaluates the frozen 60-epoch `NCT-100K`-trained `MedLite-CRC + KD` checkpoints directly on `CRC-5000` (`4,375` mapped 7-class images) and `STARC-9` (`82,500` aligned 8-class / `82,430` deduplicated images) without cohort retraining:
+- **Re-run GPU inference:** `python results/revision_eval_30min/eval_final60_frozen.py`
+- **Verify metrics on CPU from bundled raw `.csv.gz` predictions:**
+  ```bash
+  python results/revision_eval_30min/verify_from_raw_predictions.py
+  ```
+  - **CRC-5000 (`resize_224`, `n=4,375`):** `72.06% ± 0.96%` Acc (`Macro-F1 0.6844 ± 0.0135`)
+  - **STARC-9 aligned 8-class (`n=82,500`):** `57.00% ± 1.55%` Acc (`Macro-F1 0.5535 ± 0.0202`; deduplicated `82,430`: `56.98% ± 1.54%`)

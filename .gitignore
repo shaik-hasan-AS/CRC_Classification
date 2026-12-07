@@ -13,17 +13,37 @@ data/*/
 outputs/
 wandb/
 
-# IDE, caches, temporary files
+# IDE, OS, caches, temporary files
 .vscode/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
+.DS_Store
+Thumbs.db
 .antigravity/
 configs/temp_*.yaml
 *.tmp
+*.bak
+*.swp
+*~
 
-# Unpublished manuscript drafts and local review documents
+# Unpublished manuscript drafts, LaTeX builds, and local review documents
 docs/*manuscript*
+*manuscript*
 manuscripts/
 MedLite_CRC_Final_Corrected/
+medlite_revision_evidence/
+latex_source/
 *.docx
+*.doc
+*.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.synctex.gz
 rewrite_manuscript.py

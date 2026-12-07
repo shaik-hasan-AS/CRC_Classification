@@ -1,0 +1,3 @@
+seed,config_path,checkpoint,selected_epoch_0idx,selected_epoch_1idx,best_val_acc,epochs_completed,early_stop_epoch_1idx,unmasked_acc_pct,unmasked_macro_f1,unmasked_weighted_f1,masked_acc_pct,masked_macro_f1,masked_weighted_f1,duration_seconds,duration_hours,peak_gpu_allocated_mib,verified
+43,configs/kd_mobilenet_seed43_final60.yaml,outputs/checkpoints_kd_mobilenet_seed43_final60/ckpt_epoch055_acc0.9938.pt,55,56,0.9938,60,,95.0696,0.93403,0.95073,95.4178,0.93943,0.95391,14887.64,4.1355,3986.8,True
+44,configs/kd_mobilenet_seed44_final60.yaml,outputs/checkpoints_kd_mobilenet_seed44_final60/ckpt_epoch057_acc0.9951.pt,57,58,0.9951,60,,95.8496,0.94777,0.95842,95.8357,0.9482,0.95819,14927.26,4.1465,3986.8,True

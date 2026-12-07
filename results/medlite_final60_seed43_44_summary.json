@@ -1,0 +1,42 @@
+[
+  {
+    "seed": 43,
+    "config_path": "configs/kd_mobilenet_seed43_final60.yaml",
+    "checkpoint": "outputs/checkpoints_kd_mobilenet_seed43_final60/ckpt_epoch055_acc0.9938.pt",
+    "selected_epoch_0idx": 55,
+    "selected_epoch_1idx": 56,
+    "best_val_acc": 0.9938,
+    "epochs_completed": 60,
+    "early_stop_epoch_1idx": null,
+    "unmasked_acc_pct": 95.0696,
+    "unmasked_macro_f1": 0.93403,
+    "unmasked_weighted_f1": 0.95073,
+    "masked_acc_pct": 95.4178,
+    "masked_macro_f1": 0.93943,
+    "masked_weighted_f1": 0.95391,
+    "duration_seconds": 14887.64,
+    "duration_hours": 4.1355,
+    "peak_gpu_allocated_mib": 3986.8,
+    "verified": true
+  },
+  {
+    "seed": 44,
+    "config_path": "configs/kd_mobilenet_seed44_final60.yaml",
+    "checkpoint": "outputs/checkpoints_kd_mobilenet_seed44_final60/ckpt_epoch057_acc0.9951.pt",
+    "selected_epoch_0idx": 57,
+    "selected_epoch_1idx": 58,
+    "best_val_acc": 0.9951,
+    "epochs_completed": 60,
+    "early_stop_epoch_1idx": null,
+    "unmasked_acc_pct": 95.8496,
+    "unmasked_macro_f1": 0.94777,
+    "unmasked_weighted_f1": 0.95842,
+    "masked_acc_pct": 95.8357,
+    "masked_macro_f1": 0.9482,
+    "masked_weighted_f1": 0.95819,
+    "duration_seconds": 14927.26,
+    "duration_hours": 4.1465,
+    "peak_gpu_allocated_mib": 3986.8,
+    "verified": true
+  }
+]

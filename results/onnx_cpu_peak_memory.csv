@@ -1,0 +1,7 @@
+model,runtime,threads,batch_size,arch,fp32_pre_load_rss_mib,fp32_peak_rss_mib,fp32_delta_rss_mib,fp32_latency_mean_ms,fp32_latency_std_ms,int8_pre_load_rss_mib,int8_peak_rss_mib,int8_delta_rss_mib,int8_latency_mean_ms,int8_latency_std_ms
+MedLite-CRC (KD Seed 42),ONNX Runtime 1.32.0,1,1,x86_64 (AMD Ryzen 7 7840HS),46.34,114.36,68.02,11.99,0.22,47.53,81.8,34.27,5.45,0.18
+MobileNetV3-Small,ONNX Runtime 1.32.0,1,1,x86_64 (AMD Ryzen 7 7840HS),47.66,76.52,28.86,1.28,0.06,47.73,75.84,28.12,1.49,0.05
+ShuffleNetV2,ONNX Runtime 1.32.0,1,1,x86_64 (AMD Ryzen 7 7840HS),47.68,78.37,30.69,3.27,0.1,47.67,74.66,26.99,2.18,0.06
+MobileNetV2,ONNX Runtime 1.32.0,1,1,x86_64 (AMD Ryzen 7 7840HS),47.71,86.69,38.98,5.45,0.12,47.58,77.37,29.79,2.42,0.06
+EfficientNet-B0,ONNX Runtime 1.32.0,1,1,x86_64 (AMD Ryzen 7 7840HS),47.73,109.16,61.43,9.71,0.39,47.63,87.93,40.3,7.48,0.32
+ResNet-50,ONNX Runtime 1.32.0,1,1,x86_64 (AMD Ryzen 7 7840HS),47.68,205.16,157.49,57.76,1.12,47.57,128.66,81.1,16.42,0.47

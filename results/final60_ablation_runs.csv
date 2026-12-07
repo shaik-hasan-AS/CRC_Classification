@@ -1,0 +1,16 @@
+model_family,params_m,params_exact,seed,config_path,checkpoint,best_val_acc,selected_epoch_0idx,unmasked_acc_pct,unmasked_macro_f1,unmasked_weighted_f1,masked085_acc_pct,masked085_macro_f1,masked085_weighted_f1,duration_hours,peak_gpu_allocated_mib
+MedLite-CRC + KD,0.482,482095,42,configs/kd_mobilenet_teacher.yaml,outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt,0.9946,58.0,96.2674,0.94942,0.96292,95.9471,0.9477,0.95979,,
+MedLite-CRC + KD,0.482,482095,43,configs/kd_mobilenet_seed43_final60.yaml,outputs/checkpoints_kd_mobilenet_seed43_final60/ckpt_epoch055_acc0.9938.pt,0.9938,55.0,95.0696,0.93403,0.95073,95.4178,0.93943,0.95391,4.1355,3986.8
+MedLite-CRC + KD,0.482,482095,44,configs/kd_mobilenet_seed44_final60.yaml,outputs/checkpoints_kd_mobilenet_seed44_final60/ckpt_epoch057_acc0.9951.pt,0.9951,57.0,95.8496,0.94777,0.95842,95.8357,0.9482,0.95819,4.1465,3986.8
+Width-Only CNN + KD,0.481,480588,42,configs/kd_width_only_seed42.yaml,outputs/checkpoints_kd_width_only_seed42/ckpt_epoch050_acc0.9936.pt,0.9936,50.0,95.2089,0.9375,0.95233,95.4596,0.94267,0.95469,4.0918,2867.57
+Width-Only CNN + KD,0.481,480588,43,configs/kd_width_only_seed43.yaml,outputs/checkpoints_kd_width_only_seed43/ckpt_epoch058_acc0.9943.pt,0.9943,58.0,95.8496,0.94378,0.95858,95.9749,0.9462,0.95967,3.4707,2867.57
+Width-Only CNN + KD,0.481,480588,44,configs/kd_width_only_seed44.yaml,outputs/checkpoints_kd_width_only_seed44/ckpt_epoch058_acc0.9949.pt,0.9949,58.0,96.0585,0.94817,0.96066,96.0585,0.95038,0.96038,3.4926,2867.57
+Baseline CNN + KD,0.453,452585,42,configs/kd_baseline_seed42.yaml,outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt,,,95.6267,0.94365,0.95629,95.7939,0.94734,0.95771,,
+Baseline CNN + KD,0.453,452585,43,configs/kd_baseline_seed43.yaml,outputs/checkpoints_kd_baseline_seed43/ckpt_epoch059_acc0.9935.pt,,,95.7521,0.9447,0.95774,95.6267,0.94301,0.95657,,
+Baseline CNN + KD,0.453,452585,44,configs/kd_baseline_seed44.yaml,outputs/checkpoints_kd_baseline_seed44/ckpt_epoch056_acc0.9942.pt,,,95.5989,0.94113,0.95612,95.6546,0.94502,0.95661,,
+Coordinate Attention + KD,0.488,488255,42,configs/kd_coord_seed42.yaml,outputs/checkpoints_kd_coord_seed42/ckpt_epoch056_acc0.9941.pt,0.9941,56.0,95.0836,0.93474,0.95089,94.9861,0.93438,0.94979,,
+Coordinate Attention + KD,0.488,488255,43,configs/kd_coord_seed43.yaml,outputs/checkpoints_kd_coord_seed43/ckpt_epoch054_acc0.9939.pt,0.9939,54.0,95.0279,0.9314,0.95075,95.2786,0.93797,0.95284,4.1262,4000.97
+Coordinate Attention + KD,0.488,488255,44,configs/kd_coord_seed44.yaml,outputs/checkpoints_kd_coord_seed44/ckpt_epoch056_acc0.9934.pt,0.9934,56.0,95.6685,0.93971,0.95678,95.3064,0.93971,0.95327,4.1964,4000.97
+SEBlock + KD,0.49,490287,42,configs/kd_seblock_seed42.yaml,outputs/checkpoints_kd_seblock_seed42/ckpt_epoch059_acc0.9935.pt,0.9935,59.0,95.1114,0.9375,0.95146,95.2228,0.94105,0.95238,,
+SEBlock + KD,0.49,490287,43,configs/kd_seblock_seed43.yaml,outputs/checkpoints_kd_seblock_seed43/ckpt_epoch055_acc0.9936.pt,0.9936,55.0,95.4178,0.93877,0.95439,95.4457,0.9421,0.95455,4.1684,3993.1
+SEBlock + KD,0.49,490287,44,configs/kd_seblock_seed44.yaml,outputs/checkpoints_kd_seblock_seed44/ckpt_epoch054_acc0.9943.pt,0.9943,54.0,95.0418,0.9341,0.9505,95.0557,0.93494,0.9507,4.0704,3993.1

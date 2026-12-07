@@ -1,188 +1,212 @@
 """
 scripts/plot_pareto_efficiency.py
 
-Generates a publication-ready Pareto efficiency scatter plot comparing MedLite-CRC
-against standard baselines (ShuffleNetV2, MobileNetV2, EfficientNet-B0, ResNet-50).
+Generates the Accuracy vs. Model Parameters Pareto efficiency plot using
+verified final 60-epoch 3-seed KD means and single-checkpoint baselines.
 """
 
-import os
+import argparse
 from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
 
 def main():
-    # Data for the models (accuracy, params, latency, disk size)
+    parser = argparse.ArgumentParser(description="Plot accuracy vs. parameter count")
+    parser.add_argument("--output_dir", default=str(REPO_ROOT / "assets"))
+    parser.add_argument("--output", default=None, help="Optional explicit output image path")
+    args = parser.parse_args()
+
     models = {
-        "MedLite-CRC (Standard)": {
-            "params": 0.48,
-            "accuracy": 94.71,
-            "latency": 7.93,
-            "size": 2.02,
-            "color": "#1f77b4",
-            "marker": "*",
-            "size_multiplier": 300,
-        },
-        "MedLite-CRC (MobileNetV2 KD)": {
-            "params": 0.48,
-            "accuracy": 96.47,
-            "latency": 7.93,
-            "size": 2.02,
-            "color": "#e377c2",
+        "MedLite-CRC + KD (3 seeds)": {
+            "params": 0.482,
+            "accuracy": 95.73,
+            "sd": 0.61,
+            "color": "#d81b60",
             "marker": "P",
-            "size_multiplier": 350,
+            "size": 210,
+            "legend": "MedLite-CRC + KD (3 seeds: 95.73 ± 0.61%, 0.48M)",
         },
-        "MobileNetV3-Small": {
-            "params": 1.53,
-            "accuracy": 93.86,
-            "latency": 6.09,
-            "size": 5.95,
-            "color": "#17becf",
-            "marker": "v",
-            "size_multiplier": 150,
+        "Baseline CNN + KD (3 seeds)": {
+            "params": 0.453,
+            "accuracy": 95.66,
+            "sd": 0.08,
+            "color": "#1e88e5",
+            "marker": "*",
+            "size": 240,
+            "legend": "Distilled Plain Baseline + KD (3 seeds: 95.66 ± 0.08%, 0.45M)",
         },
         "ShuffleNetV2": {
             "params": 1.26,
             "accuracy": 95.08,
-            "latency": 5.13,
-            "size": 5.23,
+            "sd": None,
             "color": "#ff7f0e",
             "marker": "o",
-            "size_multiplier": 150,
+            "size": 130,
+            "legend": "ShuffleNetV2 (single ckpt: 95.08%, 1.26M)",
         },
         "MobileNetV2": {
             "params": 2.24,
             "accuracy": 94.82,
-            "latency": 7.48,
-            "size": 9.19,
+            "sd": None,
             "color": "#2ca02c",
             "marker": "s",
-            "size_multiplier": 150,
+            "size": 125,
+            "legend": "MobileNetV2 Teacher (single ckpt: 94.82%, 2.24M)",
         },
-        "EfficientNetB0": {
+        "EfficientNet-B0": {
             "params": 4.02,
             "accuracy": 94.81,
-            "latency": 11.72,
-            "size": 16.38,
+            "sd": None,
             "color": "#d62728",
             "marker": "^",
-            "size_multiplier": 150,
+            "size": 135,
+            "legend": "EfficientNet-B0 (single ckpt: 94.81%, 4.02M)",
         },
-        "ResNet50": {
+        "ResNet-50": {
             "params": 23.53,
             "accuracy": 94.33,
-            "latency": 19.06,
-            "size": 94.43,
-            "color": "#9467bd",
-            "marker": "d",
-            "size_multiplier": 150,
-        }
+            "sd": None,
+            "color": "#7b1fa2",
+            "marker": "D",
+            "size": 120,
+            "legend": "ResNet-50 (single ckpt: 94.33%, 23.53M)",
+        },
+        "MobileNetV3-Small": {
+            "params": 1.53,
+            "accuracy": 93.86,
+            "sd": None,
+            "color": "#00897b",
+            "marker": "v",
+            "size": 130,
+            "legend": "MobileNetV3-Small (single ckpt: 93.86%, 1.53M)",
+        },
     }
 
-    # Set up matplotlib style
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Helvetica"]
-    plt.rcParams["axes.edgecolor"] = "#cccccc"
+    plt.rcParams["axes.edgecolor"] = "#bbbbbb"
     plt.rcParams["axes.linewidth"] = 0.8
 
-    fig, ax = plt.subplots(figsize=(9, 7), dpi=150)
-    
-    # Enable grid lines with soft coloring
-    ax.grid(True, linestyle="--", alpha=0.5, color="#dddddd")
+    fig, ax = plt.subplots(figsize=(10.2, 6.4), dpi=300)
+    ax.grid(True, linestyle="--", alpha=0.45, color="#dddddd")
     ax.set_axisbelow(True)
 
-    # Plot each model
-    for name, data in models.items():
+    for _, d in models.items():
+        if d["sd"] is not None:
+            ax.errorbar(
+                d["params"],
+                d["accuracy"],
+                yerr=d["sd"],
+                fmt="none",
+                ecolor=d["color"],
+                elinewidth=1.8,
+                capsize=4,
+                capthick=1.6,
+                zorder=3,
+            )
         ax.scatter(
-            data["params"],
-            data["accuracy"],
-            s=data["size_multiplier"],
-            color=data["color"],
-            marker=data["marker"],
-            label=f"{name} ({data['size']} MB)",
+            d["params"],
+            d["accuracy"],
+            s=d["size"],
+            color=d["color"],
+            marker=d["marker"],
+            label=d["legend"],
             edgecolors="black",
-            linewidths=1.0,
-            alpha=0.9,
-            zorder=3
+            linewidths=0.9,
+            alpha=0.95,
+            zorder=4,
         )
-        
-        # Add labels near points
-        xytext_offsets = {
-            "MedLite-CRC (Standard)": (10, -18),
-            "MedLite-CRC (MobileNetV2 KD)": (10, 5),
-            "MobileNetV3-Small": (10, -15),
-            "ShuffleNetV2": (10, 5),
-            "MobileNetV2": (10, -12),
-            "EfficientNetB0": (10, 5),
-            "ResNet50": (-120, -5)
-        }
-        
-        offset = xytext_offsets.get(name, (10, 0))
-        
-        if "MedLite-CRC" in name:
-            if "KD" in name:
-                label_text = r"$\mathbf{MedLite-CRC\ (KD)}$" + f"\n(Ours: {data['params']}M, {data['accuracy']:.2f}%)"
-            else:
-                label_text = r"$\mathbf{MedLite-CRC\ (Standard)}$" + f"\n(Ours: {data['params']}M, {data['accuracy']:.2f}%)"
-        else:
-            label_text = f"{name}\n({data['params']}M params, {data['accuracy']:.2f}%)"
-            
+
+    annotations = {
+        "MedLite-CRC + KD (3 seeds)": (
+            r"$\mathbf{MedLite\text{-}CRC + KD}$" + "\n(0.48M, 95.73% ± 0.61%, 3 seeds)",
+            (18, 28), "left", "bottom",
+        ),
+        "Baseline CNN + KD (3 seeds)": (
+            "Distilled Plain Baseline + KD\n(0.45M, 95.66% ± 0.08%, 3 seeds)",
+            (92, -2), "left", "center",
+        ),
+        "ShuffleNetV2": (
+            "ShuffleNetV2\n(1.26M, 95.08%, single ckpt)",
+            (16, 14), "left", "bottom",
+        ),
+        "MobileNetV2": (
+            "MobileNetV2\n(2.24M, 94.82%, single ckpt)",
+            (6, -34), "center", "top",
+        ),
+        "EfficientNet-B0": (
+            "EfficientNet-B0\n(4.02M, 94.81%, single ckpt)",
+            (18, 6), "left", "center",
+        ),
+        "ResNet-50": (
+            "ResNet-50\n(23.53M, 94.33%, single ckpt)",
+            (-14, 18), "right", "bottom",
+        ),
+        "MobileNetV3-Small": (
+            "MobileNetV3-Small\n(1.53M, 93.86%, single ckpt)",
+            (18, -6), "left", "center",
+        ),
+    }
+
+    for name, (txt, offset, ha, va) in annotations.items():
+        d = models[name]
         ax.annotate(
-            label_text,
-            (data["params"], data["accuracy"]),
-            textcoords="offset points",
+            txt,
+            xy=(d["params"], d["accuracy"]),
             xytext=offset,
-            ha="left" if offset[0] > 0 else "right",
-            va="center",
-            fontsize=9,
+            textcoords="offset points",
+            ha=ha,
+            va=va,
+            fontsize=8.8,
             fontweight="bold" if "MedLite-CRC" in name else "normal",
-            bbox=dict(boxstyle="round,pad=0.2", fc="white", alpha=0.6, ec="none", zorder=2)
+            arrowprops=dict(arrowstyle="-", color="#888888", lw=0.8, shrinkA=0, shrinkB=4),
+            bbox=dict(boxstyle="round,pad=0.22", fc="white", alpha=0.88, ec="#e0e0e0", lw=0.5),
+            zorder=5,
         )
 
-    # Draw Standard Pareto frontier line (connecting standard model to ShuffleNetV2)
-    frontier_x = [models["MedLite-CRC (Standard)"]["params"], models["ShuffleNetV2"]["params"]]
-    frontier_y = [models["MedLite-CRC (Standard)"]["accuracy"], models["ShuffleNetV2"]["accuracy"]]
-    ax.plot(frontier_x, frontier_y, linestyle="--", color="#666666", linewidth=1.5, zorder=1, label="Standard Pareto Frontier")
-
-    # Highlight KD breakthrough (vertical shift)
-    ax.annotate(
-        "", 
-        xy=(models["MedLite-CRC (MobileNetV2 KD)"]["params"], models["MedLite-CRC (MobileNetV2 KD)"]["accuracy"] - 0.1),
-        xytext=(models["MedLite-CRC (Standard)"]["params"], models["MedLite-CRC (Standard)"]["accuracy"] + 0.1),
-        arrowprops=dict(arrowstyle="->", color="#e377c2", lw=2, ls=":")
-    )
-    ax.text(
-        models["MedLite-CRC (Standard)"]["params"] + 0.25, 
-        (models["MedLite-CRC (Standard)"]["accuracy"] + models["MedLite-CRC (MobileNetV2 KD)"]["accuracy"]) / 2, 
-        "+1.76% Accuracy Gain via KD", 
-        color="#e377c2", fontsize=9, fontweight="bold", va="center"
-    )
-
-    # Set axes labels and title
     ax.set_xlabel("Model Parameters (Millions)", fontsize=11, fontweight="bold", labelpad=8)
-    ax.set_ylabel("Cross-Patient Accuracy (%) on CRC-VAL-HE-7K", fontsize=11, fontweight="bold", labelpad=8)
-    ax.set_title("Pareto Efficiency: Accuracy vs. Model Complexity\n(Trained strictly from scratch)", fontsize=13, fontweight="bold", pad=15)
-    
-    # Adjust axes limits to frame well
-    ax.set_xlim(-1, 26)
-    ax.set_ylim(93.5, 97.0)
+    ax.set_ylabel("CRC-VAL-HE-7K Accuracy (%)", fontsize=11, fontweight="bold", labelpad=8)
+    ax.set_title(
+        "Accuracy vs. Parameter Count on CRC-VAL-HE-7K\n"
+        "(60-Epoch 3-Seed Mean ± SD for KD Students; Single Checkpoint for Baselines)",
+        fontsize=12.5,
+        fontweight="bold",
+        pad=12,
+    )
 
-    # Clean spine lines
+    ax.set_xlim(-0.8, 25.4)
+    ax.set_ylim(93.45, 96.70)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # Legend positioning
-    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=9)
+    ax.legend(
+        loc="upper right",
+        frameon=True,
+        facecolor="white",
+        framealpha=0.94,
+        edgecolor="#cccccc",
+        fontsize=8.3,
+        title="Models Evaluated (Unmasked CRC-VAL-HE-7K)",
+        title_fontsize=8.8,
+    )
 
-    # Ensure output dir exists
-    out_dir = Path("outputs/eval")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    
-    out_path = out_dir / "pareto_efficiency.png"
+    if args.output:
+        out_path = Path(args.output)
+    else:
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / "pareto_efficiency.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
     plt.tight_layout()
     plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close()
-    
-    print(f"[SAVED] Pareto efficiency plot saved to: {out_path}")
+    print(f"[SAVED] {out_path}")
+
 
 if __name__ == "__main__":
     main()

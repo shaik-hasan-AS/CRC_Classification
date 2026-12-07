@@ -359,13 +359,6 @@ def train(cfg_path: str, resume: str = None, finetune: str = None):
     scaler    = GradScaler(enabled=cfg["training"].get("mixed_precision", True)
                            and device.type == "cuda")
 
-    # ── Resume (restores optimizer/scheduler state, unlike finetune) ─────────
-    start_epoch = 0
-    best_val_acc = 0.0
-    if resume and not finetune:
-        start_epoch, best_val_acc = load_checkpoint(resume, model, optimizer, scheduler)
-        start_epoch += 1
-
     # ── Checkpoint / Early Stop ───────────────────────────────────────────────
     ckpt_dir = cfg["outputs"]["checkpoint_dir"]
     if finetune:
@@ -378,6 +371,21 @@ def train(cfg_path: str, resume: str = None, finetune: str = None):
         patience  = cfg["training"].get("early_stopping_patience", 20),
         min_delta = 1e-4,
     )
+
+    # ── Resume (restores optimizer/scheduler state, unlike finetune) ─────────
+    start_epoch = 0
+    best_val_acc = 0.0
+    if resume and not finetune:
+        start_epoch, best_val_acc = load_checkpoint(resume, model, optimizer, scheduler)
+        resume_ckpt = torch.load(resume, map_location="cpu", weights_only=False)
+        if "scaler_state_dict" in resume_ckpt:
+            scaler.load_state_dict(resume_ckpt["scaler_state_dict"])
+        if "early_stop_best" in resume_ckpt and resume_ckpt["early_stop_best"] is not None:
+            early_stop.best_score = resume_ckpt["early_stop_best"]
+        else:
+            early_stop.best_score = best_val_acc
+        early_stop.counter = int(resume_ckpt.get("early_stop_counter", 0))
+        start_epoch += 1
 
     # ── Cross-val eval frequency ──────────────────────────────────────────────
     crossval_freq = cfg["training"].get("crossval_eval_freq", 10)
@@ -450,7 +458,7 @@ def train(cfg_path: str, resume: str = None, finetune: str = None):
                 "lr": lr, "epoch": epoch,
             }, step=epoch)
 
-        # Checkpoint
+        # Checkpoint (top-k best)
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             ckpt_mgr.save({
@@ -463,18 +471,50 @@ def train(cfg_path: str, resume: str = None, finetune: str = None):
             }, val_acc, epoch)
 
         # Early stopping
-        if early_stop.step(val_acc):
+        stopped = early_stop.step(val_acc)
+
+        # Save last epoch checkpoint atomically for automatic interruption resume
+        if cfg["outputs"].get("save_last", True):
+            import os
+            last_path = os.path.join(ckpt_dir, "last_checkpoint.pt")
+            tmp_last = last_path + ".tmp"
+            torch.save({
+                "epoch": epoch,
+                "model_state_dict":     model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "scheduler_state_dict": scheduler.state_dict(),
+                "scaler_state_dict":    scaler.state_dict(),
+                "best_val_acc":         best_val_acc,
+                "early_stop_best":      early_stop.best_score,
+                "early_stop_counter":   early_stop.counter,
+                "config":               cfg,
+            }, tmp_last)
+            os.replace(tmp_last, last_path)
+
+        if stopped:
             print(f"\n[EARLY STOP] Triggered at epoch {epoch+1}")
             break
 
+    import glob, os, re
+    best_ckpt = ckpt_mgr.best_checkpoint()
+    if best_ckpt is None:
+        pts = glob.glob(os.path.join(ckpt_dir, "ckpt_epoch*_acc*.pt"))
+        if pts:
+            best_ckpt = max(
+                pts,
+                key=lambda p: (
+                    float(m.group(2)) if (m := re.search(r"epoch(\d+)_acc([0-9.]+)\.pt$", p)) else 0.0,
+                    int(m.group(1)) if (m := re.search(r"epoch(\d+)_acc([0-9.]+)\.pt$", p)) else 0,
+                ),
+            )
     print(f"\n[DONE] Best val accuracy: {best_val_acc:.4f}")
-    print(f"[DONE] Best checkpoint: {ckpt_mgr.best_checkpoint()}")
+    print(f"[DONE] Best checkpoint: {best_ckpt}")
 
     if cfg["wandb"]["enabled"]:
         wandb.summary["best_val_accuracy"] = best_val_acc
         wandb.finish()
 
-    return ckpt_mgr.best_checkpoint()
+    return best_ckpt
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────

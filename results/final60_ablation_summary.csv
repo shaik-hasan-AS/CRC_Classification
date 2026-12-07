@@ -1,0 +1,6 @@
+model_family,params_m,seed42_acc,seed43_acc,seed44_acc,unmasked_acc_mean,unmasked_acc_sd,unmasked_acc_ci95_low,unmasked_acc_ci95_high,unmasked_macro_f1_mean,unmasked_macro_f1_sd,unmasked_weighted_f1_mean,unmasked_weighted_f1_sd,masked085_acc_mean,masked085_acc_sd,masked085_macro_f1_mean,masked085_macro_f1_sd
+MedLite-CRC + KD,0.482,96.27,95.07,95.85,95.7289,0.608,94.2186,97.2391,0.9437,0.0084,0.9574,0.0062,95.7335,0.279,0.9451,0.0049
+Width-Only CNN + KD,0.481,95.21,95.85,96.06,95.7057,0.4427,94.6059,96.8054,0.9431,0.0054,0.9572,0.0043,95.831,0.3243,0.9464,0.0039
+Baseline CNN + KD,0.453,95.63,95.75,95.6,95.6592,0.0816,95.4565,95.862,0.9432,0.0018,0.9567,0.0009,95.6917,0.0896,0.9451,0.0022
+Coordinate Attention + KD,0.488,95.08,95.03,95.67,95.26,0.3549,94.3785,96.1415,0.9353,0.0042,0.9528,0.0034,95.1904,0.1774,0.9374,0.0027
+SEBlock + KD,0.49,95.11,95.42,95.04,95.1903,0.2,94.6934,95.6873,0.9368,0.0024,0.9521,0.002,95.2414,0.1957,0.9394,0.0039

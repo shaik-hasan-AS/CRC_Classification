@@ -3,280 +3,179 @@ scripts/calibration_analysis.py
 
 Confidence Calibration & Expected Calibration Error (ECE) Analysis for MedLite-CRC.
 
-This script:
-  1. Loads a model checkpoint.
-  2. Runs inference on CRC-VAL-HE-7K to extract logits, probabilities, and labels.
-  3. Computes ECE (Expected Calibration Error) with 15 bins.
-  4. Optimizes a single scalar Temperature (T) using Negative Log Likelihood (NLL)
-     on the logits to calibrate the probabilities.
-  5. Recalculates ECE after temperature scaling.
-  6. Plots a comparative reliability diagram (Before vs After calibration).
-
-SOTA checkpoint (MobileNetV2 KD student, 95.97% OOD):
-    python scripts/calibration_analysis.py \
-        --checkpoint outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt \
-        --config configs/kd_mobilenet_teacher.yaml \
-        --output_dir assets/
+Fits positive temperature scaling T = exp(log_T) on the NCT-100K validation
+split (20,000 images, seed 42) and evaluates 15-bin ECE on unmasked CRC-VAL-HE-7K
+(7,180 images).
 """
 
-import os
-import sys
 import argparse
+import sys
+from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
+import yaml
 
-# Add project root to path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
 from models.medlite_crc import build_model
-from data.dataset import get_crossval_loader, get_train_val_loaders
+from data.dataset import get_train_val_loaders, get_crossval_loader
 
 
-# ── Temperature Scaling Class ─────────────────────────────────────────────────
+class PositiveTemperatureScaler(nn.Module):
+    """Optimizes scalar T = exp(log_T) > 0 via NLL on validation logits."""
 
-class TemperatureScaler(nn.Module):
-    """
-    Optimizes a single temperature parameter to calibrate the model confidence.
-    """
     def __init__(self):
         super().__init__()
-        self.temperature = nn.Parameter(torch.ones(1) * 1.5)
+        self.log_t = nn.Parameter(torch.zeros(1))
 
-    def forward(self, logits):
-        temperature = torch.clamp(self.temperature, min=1e-3)
-        return logits / temperature
+    def temperature(self) -> torch.Tensor:
+        return torch.exp(self.log_t)
 
-    def calibrate(self, logits, labels, lr=0.01, max_iter=50):
-        """
-        Learn temperature on validation logits to minimize Negative Log Likelihood.
-        """
-        optimizer = torch.optim.LBFGS([self.temperature], lr=lr, max_iter=max_iter)
-        nll_criterion = nn.CrossEntropyLoss()
+    def forward(self, logits: torch.Tensor) -> torch.Tensor:
+        return logits / self.temperature()
 
-        # Run optimization
+    def calibrate(self, logits: torch.Tensor, labels: torch.Tensor, lr: float = 0.05, max_iter: int = 100) -> float:
+        optimizer = torch.optim.LBFGS([self.log_t], lr=lr, max_iter=max_iter, line_search_fn="strong_wolfe")
+        nll = nn.CrossEntropyLoss()
+
         def eval_val():
             optimizer.zero_grad()
-            loss = nll_criterion(self.forward(logits), labels)
+            loss = nll(self.forward(logits), labels)
             loss.backward()
             return loss
 
         optimizer.step(eval_val)
-        print(f"  ✓ Optimized temperature: {self.temperature.item():.4f}")
-        return self.temperature.item()
+        temp_val = float(self.temperature().item())
+        print(f"  Optimized temperature (T = exp(log_T)): {temp_val:.4f}")
+        return temp_val
 
 
-# ── Expected Calibration Error (ECE) ───────────────────────────────────────────
-
-def compute_ece(probs, labels, n_bins=15):
-    """
-    Computes ECE using uniform binning of confidences.
-    """
+def compute_ece(probs: torch.Tensor, labels: torch.Tensor, n_bins: int = 15):
     bin_boundaries = torch.linspace(0, 1, n_bins + 1)
     ece = torch.zeros(1)
-    
     confidences, predictions = torch.max(probs, dim=1)
     accuracies = predictions.eq(labels)
-    
-    bin_accuracies = []
-    bin_confidences = []
-    bin_weights = []
 
+    bin_accuracies, bin_confidences, bin_weights = [], [], []
     for i in range(n_bins):
-        bin_lower = bin_boundaries[i]
-        bin_upper = bin_boundaries[i + 1]
-        
-        in_bin = confidences.gt(bin_lower.item()) & confidences.le(bin_upper.item())
-        prop_in_bin = in_bin.float().mean()
-        
-        if prop_in_bin.item() > 0:
-            accuracy_in_bin = accuracies[in_bin].float().mean()
-            avg_confidence_in_bin = confidences[in_bin].mean()
-            
-            bin_accuracies.append(accuracy_in_bin.item())
-            bin_confidences.append(avg_confidence_in_bin.item())
-            bin_weights.append(prop_in_bin.item())
-            
-            ece += torch.abs(avg_confidence_in_bin - accuracy_in_bin) * prop_in_bin
+        lo, hi = bin_boundaries[i], bin_boundaries[i + 1]
+        in_bin = confidences.gt(lo.item()) & confidences.le(hi.item())
+        prop = in_bin.float().mean()
+        if prop.item() > 0:
+            acc_bin = accuracies[in_bin].float().mean()
+            conf_bin = confidences[in_bin].mean()
+            bin_accuracies.append(acc_bin.item())
+            bin_confidences.append(conf_bin.item())
+            bin_weights.append(prop.item())
+            ece += torch.abs(conf_bin - acc_bin) * prop
         else:
             bin_accuracies.append(0.0)
             bin_confidences.append(0.0)
             bin_weights.append(0.0)
-            
-    return ece.item(), bin_accuracies, bin_confidences, bin_weights
+    return float(ece.item()), bin_accuracies, bin_confidences, bin_weights
 
 
-# ── Reliability Plotter ───────────────────────────────────────────────────────
-
-def plot_reliability_diagram(accuracies_before, confidences_before, ece_before,
-                             accuracies_after, confidences_after, ece_after,
-                             temp, save_path, n_bins=15):
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    fig.patch.set_facecolor('#16213e')
-    
+def plot_reliability_diagram(accs_before, ece_before, accs_after, ece_after, temp, save_path, n_bins=15):
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.8), dpi=300)
+    fig.patch.set_facecolor("#16213e")
     bin_boundaries = np.linspace(0, 1, n_bins + 1)
     bin_centers = 0.5 * (bin_boundaries[:-1] + bin_boundaries[1:])
-    
-    # ── Left Plot: Before Calibration
-    ax = axes[0]
-    ax.set_facecolor('#1a1a2e')
-    # Ideal calibration line
-    ax.plot([0, 1], [0, 1], '--', color='#888888', label='Perfect Calibration')
-    # Actual calibration bars
-    ax.bar(bin_centers, accuracies_before, width=1.0/n_bins, edgecolor='#1a1a2e',
-           color='#ff4b5c', alpha=0.8, label=f'Model (ECE: {ece_before*100:.2f}%)')
-    # Gap highlight
-    ax.bar(bin_centers, bin_centers - accuracies_before, bottom=accuracies_before,
-           width=1.0/n_bins, color='#ff4b5c', alpha=0.3, edgecolor='#ff4b5c',
-           hatch='//', label='Calibration Gap')
-    
-    ax.set_title("Uncalibrated MedLite-CRC", color='white', fontsize=12, fontweight='bold')
-    ax.set_xlabel("Confidence", color='#aaaaaa')
-    ax.set_ylabel("Accuracy", color='#aaaaaa')
-    ax.tick_params(colors='#aaaaaa')
-    ax.spines['bottom'].set_edgecolor('#444444')
-    ax.spines['left'].set_edgecolor('#444444')
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
-    ax.legend(loc='upper left', facecolor='#2a2a4a', edgecolor='#555', labelcolor='white')
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
 
-    # ── Right Plot: After Calibration
-    ax = axes[1]
-    ax.set_facecolor('#1a1a2e')
-    ax.plot([0, 1], [0, 1], '--', color='#888888', label='Perfect Calibration')
-    ax.bar(bin_centers, accuracies_after, width=1.0/n_bins, edgecolor='#1a1a2e',
-           color='#07d35f', alpha=0.8, label=f'Calibrated (ECE: {ece_after*100:.2f}%)')
-    ax.bar(bin_centers, bin_centers - accuracies_after, bottom=accuracies_after,
-           width=1.0/n_bins, color='#07d35f', alpha=0.3, edgecolor='#07d35f',
-           hatch='//', label='Calibration Gap')
-    
-    ax.set_title(f"Calibrated via Temp Scaling (T={temp:.3f})", color='white', fontsize=12, fontweight='bold')
-    ax.set_xlabel("Confidence", color='#aaaaaa')
-    ax.set_ylabel("Accuracy", color='#aaaaaa')
-    ax.tick_params(colors='#aaaaaa')
-    ax.spines['bottom'].set_edgecolor('#444444')
-    ax.spines['left'].set_edgecolor('#444444')
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
-    ax.legend(loc='upper left', facecolor='#2a2a4a', edgecolor='#555', labelcolor='white')
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
+    panels = [
+        (axes[0], accs_before, ece_before, "#ff4b5c",
+         "Uncalibrated MedLite-CRC (MobileNetV2 KD, Seed 42)",
+         f"Uncalibrated (ECE: {ece_before*100:.2f}%)"),
+        (axes[1], accs_after, ece_after, "#07d35f",
+         f"Calibrated via Temp Scaling (T = {temp:.4f})",
+         f"Calibrated (ECE: {ece_after*100:.2f}%)"),
+    ]
+    for ax, accs, _, col, title, lbl in panels:
+        ax.set_facecolor("#1a1a2e")
+        ax.plot([0, 1], [0, 1], "--", color="#888888", label="Perfect Calibration")
+        accs_arr = np.array(accs)
+        ax.bar(bin_centers, accs_arr, width=1.0 / n_bins, edgecolor="#1a1a2e",
+               color=col, alpha=0.82, label=lbl)
+        ax.bar(bin_centers, bin_centers - accs_arr, bottom=accs_arr,
+               width=1.0 / n_bins, color=col, alpha=0.28, edgecolor=col,
+               hatch="//", label="Calibration Gap")
+        ax.set_title(title, color="white", fontsize=11.5, fontweight="bold")
+        ax.set_xlabel("Confidence", color="#cccccc")
+        ax.set_ylabel("Accuracy", color="#cccccc")
+        ax.tick_params(colors="#bbbbbb")
+        for sp in ("bottom", "left"):
+            ax.spines[sp].set_edgecolor("#444444")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.legend(loc="upper left", facecolor="#2a2a4a", edgecolor="#555555", labelcolor="white")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
 
-    plt.suptitle("Reliability Diagrams for Colorectal Cancer Classification\n"
-                 "(Evaluated on cross-patient CRC-VAL-HE-7K)", color='white', fontsize=14, fontweight='bold', y=1.02)
+    plt.suptitle(
+        "Reliability Diagrams for MedLite-CRC (MobileNetV2 KD, Seed 42, Unmasked)\n"
+        "Temperature Fitted on NCT-100K Validation Split; 15-Bin ECE Evaluated on CRC-VAL-HE-7K",
+        color="white", fontsize=13, fontweight="bold", y=1.02,
+    )
     plt.tight_layout()
-    plt.savefig(save_path, dpi=150, bbox_inches='tight', facecolor=fig.get_facecolor())
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(save_path, dpi=300, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close()
-    print(f"  ✓ Saved Diagram → {save_path}")
+    print(f"[SAVED] {save_path}")
 
 
-# ── Main ───────────────────────────────────────────────────────────────────────
+def main():
+    parser = argparse.ArgumentParser(description="Calibration & ECE Analysis")
+    parser.add_argument("--checkpoint", default="outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt")
+    parser.add_argument("--config", default="configs/kd_mobilenet_teacher.yaml")
+    parser.add_argument("--output_dir", default="assets/")
+    parser.add_argument("--output", default=None, help="Optional explicit output image path")
+    args = parser.parse_args()
 
-def main(args):
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    print(f"[DEVICE] Using device: {device}")
-
-    # Load Config
-    import yaml
-    with open(args.config, 'r') as f:
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    with open(REPO_ROOT / args.config, "r") as f:
         cfg = yaml.safe_load(f)
     cfg["data"]["num_workers"] = 0
+    cfg["data"]["augmentation"]["use_foreground_masking"] = False
 
-    # ── Load Model ────────────────────────────────────────────────────────────
-    print(f"\n[MODEL] Building and loading checkpoint: {args.checkpoint}")
     model = build_model(cfg).to(device)
-    ckpt = torch.load(args.checkpoint, map_location=device, weights_only=False)
-    state = ckpt.get('model_state_dict', ckpt)
+    ckpt = torch.load(REPO_ROOT / args.checkpoint, map_location=device, weights_only=False)
+    state = ckpt.get("model_state_dict", ckpt)
     model.load_state_dict(state, strict=True)
     model.eval()
 
-    # ── Load loaders ──────────────────────────────────────────────────────────
-    # We use NCT-100K validation split to find/optimize the Temperature (T)
-    print("\n[DATA] Loading NCT-100K val loader (for calibration optimization)...")
-    try:
-        _, val_loader = get_train_val_loaders(cfg)
-        has_val = True
-    except Exception as e:
-        print(f"[WARN] Could not load val loader: {e}. Will use hardcoded T=0.4359")
-        has_val = False
-    
-    print("[DATA] Loading CRC-VAL-HE-7K test loader (for cross-patient validation)...")
+    _, val_loader = get_train_val_loaders(cfg)
     test_loader = get_crossval_loader(cfg)
 
-    if has_val:
-        print("\n[INFERENCE] Extracting calibration set logits (NCT-100K Val)...")
-        val_logits_list, val_labels_list = [], []
-        with torch.no_grad():
-            for imgs, labels in val_loader:
-                imgs = imgs.to(device)
-                logits = model(imgs)
-                val_logits_list.append(logits.cpu())
-                val_labels_list.append(labels)
-        val_logits = torch.cat(val_logits_list, dim=0)
-        val_labels = torch.cat(val_labels_list, dim=0)
-    else:
-        val_logits, val_labels = None, None
+    val_logits_l, val_labels_l = [], []
+    test_logits_l, test_labels_l = [], []
+    with torch.inference_mode():
+        for imgs, lbls in val_loader:
+            val_logits_l.append(model(imgs.to(device)).float().cpu())
+            val_labels_l.append(lbls)
+        for imgs, lbls in test_loader:
+            test_logits_l.append(model(imgs.to(device)).float().cpu())
+            test_labels_l.append(lbls)
 
-    # ── Collect Logits (Cross-Val Test set) ───────────────────────────────────
-    print("[INFERENCE] Extracting test set logits (CRC-VAL-HE-7K)...")
-    test_logits_list, test_labels_list = [], []
-    with torch.no_grad():
-        for imgs, labels in test_loader:
-            imgs = imgs.to(device)
-            logits = model(imgs)
-            test_logits_list.append(logits.cpu())
-            test_labels_list.append(labels)
-    test_logits = torch.cat(test_logits_list, dim=0)
-    test_labels = torch.cat(test_labels_list, dim=0)
+    val_logits = torch.cat(val_logits_l, dim=0)
+    val_labels = torch.cat(val_labels_l, dim=0)
+    test_logits = torch.cat(test_logits_l, dim=0)
+    test_labels = torch.cat(test_labels_l, dim=0)
 
-    # ── Optimize Temperature ──────────────────────────────────────────────────
-    print("\n[CALIBRATION] Optimizing Temperature parameter...")
-    scaler = TemperatureScaler()
-    if has_val:
-        temp_scalar = scaler.calibrate(val_logits, val_labels)
-    else:
-        temp_scalar = 0.4359
-        scaler.temperature = nn.Parameter(torch.ones(1) * temp_scalar)
-        print(f"  ✓ Using hardcoded temperature: {temp_scalar:.4f}")
+    scaler = PositiveTemperatureScaler()
+    temp = scaler.calibrate(val_logits, val_labels)
 
-    # ── Compute ECE Before & After Calibration on Test Set ────────────────────
-    probs_before = F.softmax(test_logits, dim=1)
-    ece_before, accs_before, confs_before, _ = compute_ece(probs_before, test_labels)
+    ece_before, accs_before, _, _ = compute_ece(F.softmax(test_logits, dim=1), test_labels)
+    ece_after, accs_after, _, _ = compute_ece(F.softmax(scaler(test_logits), dim=1), test_labels)
+    print(f"RESULT | T={temp:.4f} | uncal_ECE={ece_before*100:.2f}% | cal_ECE={ece_after*100:.2f}% | drop={(ece_before-ece_after)*100:.2f}pp")
 
-    calibrated_test_logits = scaler(test_logits)
-    probs_after = F.softmax(calibrated_test_logits, dim=1)
-    ece_after, accs_after, confs_after, _ = compute_ece(probs_after, test_labels)
-
-    print(f"\n[RESULTS] Evaluation on OOD CRC-VAL-HE-7K:")
-    print(f"  - ECE Before: {ece_before * 100:.4f}%")
-    print(f"  - ECE After : {ece_after * 100:.4f}%")
-    print(f"  - Absolute calibration error reduction: {(ece_before - ece_after) * 100:.4f}%")
-
-    # ── Plot ──────────────────────────────────────────────────────────────────
-    print("\n[PLOT] Plotting reliability diagrams...")
-    os.makedirs(args.output_dir, exist_ok=True)
-    plot_reliability_diagram(
-        accs_before, confs_before, ece_before,
-        accs_after, confs_after, ece_after,
-        temp_scalar,
-        save_path=os.path.join(args.output_dir, 'calibration_diagram.png')
-    )
-    print("✓ All done.")
+    out_path = Path(args.output) if args.output else (REPO_ROOT / args.output_dir / "calibration_diagram.png")
+    plot_reliability_diagram(accs_before, ece_before, accs_after, ece_after, temp, str(out_path))
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Calibration & ECE Analysis')
-    parser.add_argument('--checkpoint', default='outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt',
-                        help='Path to model checkpoint (.pt)')
-    parser.add_argument('--config', default='configs/kd_mobilenet_teacher.yaml',
-                        help='Path to config YAML file')
-    parser.add_argument('--output_dir', default='assets/',
-                        help='Directory to save reliability diagram')
-    args = parser.parse_args()
-    main(args)
+if __name__ == "__main__":
+    main()

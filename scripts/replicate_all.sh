@@ -4,7 +4,7 @@
 # ==============================================================================
 # Usage:
 #   Interactive menu:      bash scripts/replicate_all.sh
-#   Direct task execution: bash scripts/replicate_all.sh <1-13|all>
+#   Direct task execution: bash scripts/replicate_all.sh <1-18|all>
 # ==============================================================================
 
 set -euo pipefail
@@ -87,9 +87,14 @@ show_menu() {
     echo -e "  ${BOLD}9${RESET})  [PTQ]   PyTorch FX INT8 Static Quantization Benchmark"
     echo -e "  ${BOLD}10${RESET}) [ONNX]  Matched-Runtime ONNX FP32 & Static INT8 Benchmark (6 Models)"
     echo -e "  ${BOLD}11${RESET}) [Mask]  Foreground Masking Sensitivity Sweep (0.80 / 0.85 / 0.90, 10 Seeds)"
-    echo -e "  ${BOLD}12${RESET}) [Train] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1)"
-    echo -e "  ${BOLD}13${RESET}) [Train] Distilled Baseline CNN + MobileNetV2 KD (Seed 42, 60 Epochs)"
-    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11)"
+    echo -e "  ${BOLD}12${RESET}) [Train] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1 fixed)"
+    echo -e "  ${BOLD}13${RESET}) [Train] Distilled Baseline CNN + MobileNetV2 KD (Seeds 42, 43, 44; 60 Epochs)"
+    echo -e "  ${BOLD}14${RESET}) [Stat]  Recompute Final 60-Epoch 3-Seed Tables & Statistical Tests (CPU)"
+    echo -e "  ${BOLD}15${RESET}) [Train] Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44 from scratch)"
+    echo -e "  ${BOLD}16${RESET}) [Train] Controlled KD Ablations (SEBlock, CoordAttn, Width-Only; 3 Seeds)"
+    echo -e "  ${BOLD}17${RESET}) [Audit] STARC-9 Deduplication Sensitivity Check"
+    echo -e "  ${BOLD}18${RESET}) [Eval]  Verify Frozen Final-60 CRC-5000 & STARC-9 Metrics (CPU)"
+    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11, 14, 18)"
     echo -e "  ${BOLD}0${RESET})         Exit Console\n"
 }
 
@@ -98,7 +103,7 @@ if [ $# -ge 1 ] && [ -n "${1:-}" ]; then
     NON_INTERACTIVE=true
 else
     show_menu
-    read -r -p "Select a task to run (1-13, all, or 0): " choice
+    read -r -p "Select a task to run (1-18, all, or 0): " choice
     NON_INTERACTIVE=false
 fi
 
@@ -196,25 +201,64 @@ run_task() {
             "$PYTHON" scripts/evaluate_masking_sweep.py --config configs/masking_eval.yaml
             ;;
         12)
-            echo -e "\n${BOLD}${BLUE}--- [12] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1) ---${RESET}"
+            echo -e "\n${BOLD}${BLUE}--- [12] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1 fixed) ---${RESET}"
             require_dir "data/CRC-5000_mapped" "Run: $PYTHON scripts/prepare_crc5000.py"
             require_dir "data/EBHI-SEG" "Download EBHI-SEG into data/EBHI-SEG"
             require_dir "data/CRC-HGD-v1" "Download CRC-HGD-v1 into data/CRC-HGD-v1"
             require_file "outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt"
             "$PYTHON" scripts/train_grouped_transfer.py \
-                --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd.yaml
+                --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd_fixed.yaml
             ;;
         13)
-            echo -e "\n${BOLD}${BLUE}--- [13] Baseline CNN + MobileNetV2 KD (Seed 42, 60 Epochs) ---${RESET}"
+            echo -e "\n${BOLD}${BLUE}--- [13] Baseline CNN + MobileNetV2 KD (Seeds 42, 43, 44; 60 Epochs) ---${RESET}"
             require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
             require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
-            require_file "configs/kd_baseline_seed42.yaml"
             require_file "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt"
-            "$PYTHON" train.py --config configs/kd_baseline_seed42.yaml
+            "$PYTHON" scripts/run_controlled_kd.py --configs \
+                configs/kd_baseline_seed42.yaml configs/kd_baseline_seed43.yaml configs/kd_baseline_seed44.yaml
+            ;;
+        14)
+            echo -e "\n${BOLD}${BLUE}--- [14] Final 60-Epoch 3-Seed Tables & Statistical Tests (CPU) ---${RESET}"
+            require_file "scripts/recompute_final60_stats.py"
+            require_py_module pandas
+            require_py_module scipy
+            "$PYTHON" scripts/recompute_final60_stats.py
+            ;;
+        15)
+            echo -e "\n${BOLD}${BLUE}--- [15] Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44) ---${RESET}"
+            require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt"
+            "$PYTHON" scripts/run_medlite_final60.py
+            ;;
+        16)
+            echo -e "\n${BOLD}${BLUE}--- [16] Controlled KD Ablations (SEBlock, CoordAttn, Width-Only; 3 Seeds) ---${RESET}"
+            require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
+            require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
+            require_file "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt"
+            "$PYTHON" scripts/run_controlled_kd.py --configs \
+                configs/kd_seblock_seed42.yaml configs/kd_seblock_seed43.yaml configs/kd_seblock_seed44.yaml \
+                configs/kd_coord_seed42.yaml configs/kd_coord_seed43.yaml configs/kd_coord_seed44.yaml \
+                configs/kd_width_only_seed42.yaml configs/kd_width_only_seed43.yaml configs/kd_width_only_seed44.yaml
+            ;;
+        17)
+            echo -e "\n${BOLD}${BLUE}--- [17] STARC-9 Deduplication Sensitivity Check ---${RESET}"
+            require_file "scripts/eval_frozen_external.py"
+            require_file "results/starc9_duplicate_pairs.csv"
+            "$PYTHON" scripts/eval_frozen_external.py --dataset starc9 \
+                --duplicate-pairs results/starc9_duplicate_pairs.csv \
+                --starc9-predictions results/starc9_per_image_predictions.csv.gz \
+                --dedup-output results/frozen_starc9_dedup_sensitivity.json
+            ;;
+        18)
+            echo -e "\n${BOLD}${BLUE}--- [18] Frozen Final-60 CRC-5000 & STARC-9 Verification (CPU) ---${RESET}"
+            require_file "results/revision_eval_30min/verify_from_raw_predictions.py"
+            require_file "results/revision_eval_30min/consolidated_final60_frozen_eval.csv"
+            "$PYTHON" results/revision_eval_30min/verify_from_raw_predictions.py
             ;;
         a|all)
             echo -e "\n${BOLD}${MAGENTA}======================================================================${RESET}"
-            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11)      ${RESET}"
+            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11, 14, 18)  ${RESET}"
             echo -e "${BOLD}${MAGENTA}======================================================================${RESET}"
             run_task 1
             run_task 3
@@ -226,6 +270,8 @@ run_task() {
             run_task 9
             run_task 10
             run_task 11
+            run_task 14
+            run_task 18
             local kd_base_ckpt="outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt"
             if [ -f "$kd_base_ckpt" ]; then
                 echo -e "\n${BOLD}${BLUE}--- [Extra] Distilled Baseline CNN (Seed 42) Evaluation ---${RESET}"
@@ -234,14 +280,14 @@ run_task() {
                 echo -e "\n${YELLOW}[NOTE] Distilled Baseline CNN checkpoint ($kd_base_ckpt) not present; run task 13 to train it.${RESET}"
             fi
             echo -e "\n${BOLD}${GREEN}✓ All evaluation & analytical replications completed successfully!${RESET}"
-            echo -e "${CYAN}Note: Multi-hour training suites (tasks 2, 12, 13) can be invoked individually.${RESET}"
+            echo -e "${CYAN}Note: Multi-hour training suites (tasks 2, 12, 13, 15, 16) can be invoked individually.${RESET}"
             ;;
         0|exit|q)
             echo -e "\nExiting replication console."
             exit 0
             ;;
         *)
-            echo -e "${RED}[ERROR] Invalid option: '$task'. Choose 1-13, all, or 0.${RESET}" >&2
+            echo -e "${RED}[ERROR] Invalid option: '$task'. Choose 1-18, all, or 0.${RESET}" >&2
             exit 1
             ;;
     esac
