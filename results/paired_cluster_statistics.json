@@ -1,0 +1,144 @@
+[
+  {
+    "n_images": 351,
+    "n_clusters": 31,
+    "obs_acc_scratch_pct": 47.5783,
+    "obs_acc_pretrained_pct": 79.4872,
+    "obs_delta_acc_pp": 31.9088,
+    "obs_mf1_scratch": 0.4319,
+    "obs_mf1_pretrained": 0.7549,
+    "obs_delta_mf1": 0.323,
+    "mcnemar_both_right": 149,
+    "mcnemar_scratch_only": 18,
+    "mcnemar_pretrained_only": 130,
+    "mcnemar_both_wrong": 54,
+    "mcnemar_exact_p": 4.005820608928471e-22,
+    "boot_acc_scratch_ci95": [
+      39.4608,
+      55.5874
+    ],
+    "boot_acc_pretrained_ci95": [
+      72.9318,
+      85.3521
+    ],
+    "boot_delta_acc_ci95": [
+      22.7146,
+      41.039
+    ],
+    "boot_mf1_scratch_ci95": [
+      0.3207,
+      0.5049
+    ],
+    "boot_mf1_pretrained_ci95": [
+      0.5888,
+      0.8093
+    ],
+    "boot_delta_mf1_ci95": [
+      0.2068,
+      0.3834
+    ],
+    "cluster_wilcoxon_stat": 15.5,
+    "cluster_wilcoxon_p": 1.9324960124899178e-05,
+    "cluster_mean_acc_diff_pp": 27.6648,
+    "cluster_signflip_perm_p": 0.0001,
+    "cluster_paired_t_stat": 6.1262,
+    "cluster_paired_t_p": 9.80247228341651e-07,
+    "n_clusters_pre_better": 24,
+    "n_clusters_tied": 3,
+    "n_clusters_scr_better": 4,
+    "note": "Paired cluster bootstrap resamples identical cases/clusters for both models (B=10000, seed=42).",
+    "cohort": "EBHI-SEG",
+    "ckpt_scratch": "outputs/checkpoints_grouped/EBHI-SEG_scratch/ckpt_epoch022_acc0.4640.pt",
+    "ckpt_pretrained": "outputs/checkpoints_grouped/EBHI-SEG_pretrained/ckpt_epoch035_acc0.6427.pt",
+    "prediction_csv": "MedLite_CRC_Round2_Revision/07_statistical_analysis/UPDATED_GROUPED_PREDICTIONS/ebhi_seg_test_predictions.csv"
+  },
+  {
+    "n_images": 471,
+    "n_clusters": 2,
+    "obs_acc_scratch_pct": 88.3227,
+    "obs_acc_pretrained_pct": 91.5074,
+    "obs_delta_acc_pp": 3.1847,
+    "obs_mf1_scratch": 0.8895,
+    "obs_mf1_pretrained": 0.9284,
+    "obs_delta_mf1": 0.0388,
+    "mcnemar_both_right": 408,
+    "mcnemar_scratch_only": 8,
+    "mcnemar_pretrained_only": 23,
+    "mcnemar_both_wrong": 32,
+    "mcnemar_exact_p": 0.010673840530216694,
+    "note": "DEGENERATE: only k=2 independent test clusters; cluster bootstrap/tests invalid and withheld",
+    "per_cluster_details": [
+      {
+        "cluster": "CRC-Prim-HE-09",
+        "n": 290,
+        "acc_scratch_pct": 83.79,
+        "acc_pretrained_pct": 86.9,
+        "delta_acc_pp": 3.1
+      },
+      {
+        "cluster": "CRC-Prim-HE-10",
+        "n": 181,
+        "acc_scratch_pct": 95.58,
+        "acc_pretrained_pct": 98.9,
+        "delta_acc_pp": 3.31
+      }
+    ],
+    "cohort": "CRC-5000",
+    "ckpt_scratch": "outputs/checkpoints_grouped/CRC-5000_scratch/ckpt_epoch025_acc0.8821.pt",
+    "ckpt_pretrained": "outputs/checkpoints_grouped/CRC-5000_pretrained/ckpt_epoch009_acc0.8996.pt",
+    "prediction_csv": "MedLite_CRC_Round2_Revision/07_statistical_analysis/UPDATED_GROUPED_PREDICTIONS/crc_5000_test_predictions.csv"
+  },
+  {
+    "n_images": 295,
+    "n_clusters": 18,
+    "obs_acc_scratch_pct": 47.7966,
+    "obs_acc_pretrained_pct": 54.9153,
+    "obs_delta_acc_pp": 7.1186,
+    "obs_mf1_scratch": 0.2334,
+    "obs_mf1_pretrained": 0.3071,
+    "obs_delta_mf1": 0.0737,
+    "mcnemar_both_right": 105,
+    "mcnemar_scratch_only": 36,
+    "mcnemar_pretrained_only": 57,
+    "mcnemar_both_wrong": 97,
+    "mcnemar_exact_p": 0.03751423180190034,
+    "boot_acc_scratch_ci95": [
+      36.7412,
+      58.0771
+    ],
+    "boot_acc_pretrained_ci95": [
+      43.3959,
+      65.4608
+    ],
+    "boot_delta_acc_ci95": [
+      -3.0865,
+      17.2998
+    ],
+    "boot_mf1_scratch_ci95": [
+      0.1768,
+      0.2845
+    ],
+    "boot_mf1_pretrained_ci95": [
+      0.2349,
+      0.3659
+    ],
+    "boot_delta_mf1_ci95": [
+      0.0176,
+      0.1236
+    ],
+    "cluster_wilcoxon_stat": 29.0,
+    "cluster_wilcoxon_p": 0.04369769639088738,
+    "cluster_mean_acc_diff_pp": 9.3681,
+    "cluster_signflip_perm_p": 0.084392,
+    "cluster_paired_t_stat": 1.8364,
+    "cluster_paired_t_p": 0.08384679371818876,
+    "n_clusters_pre_better": 13,
+    "n_clusters_tied": 2,
+    "n_clusters_scr_better": 3,
+    "note": "Paired cluster bootstrap resamples identical cases/clusters for both models (B=10000, seed=42).",
+    "cohort": "CRC-HGD-v1 (fixed)",
+    "ckpt_scratch": "outputs/checkpoints_grouped_hgd_fixed/CRC-HGD-v1_scratch/ckpt_epoch026_acc0.5675.pt",
+    "ckpt_pretrained": "outputs/checkpoints_grouped_hgd_fixed/CRC-HGD-v1_pretrained/ckpt_epoch020_acc0.6955.pt",
+    "prediction_csv": "MedLite_CRC_Round2_Revision/07_statistical_analysis/UPDATED_GROUPED_PREDICTIONS/crc_hgd_v1_test_predictions.csv"
+  }
+]

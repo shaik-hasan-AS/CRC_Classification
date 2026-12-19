@@ -1,0 +1,352 @@
+path,group_id,true_label,pred_scratch,pred_pretrained
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-001.png,GT2001849,Adenocarcinoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-002.png,GT2001849,Adenocarcinoma,Serrated adenoma,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-003.png,GT2001849,Adenocarcinoma,Serrated adenoma,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-004.png,GT2001849,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-005.png,GT2001849,Adenocarcinoma,Serrated adenoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-006.png,GT2001849,Adenocarcinoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-007.png,GT2001849,Adenocarcinoma,Serrated adenoma,Normal
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-008.png,GT2001849,Adenocarcinoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-009.png,GT2001849,Adenocarcinoma,Serrated adenoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-010.png,GT2001849,Adenocarcinoma,Serrated adenoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-011.png,GT2001849,Adenocarcinoma,Serrated adenoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2001849-1-400-012.png,GT2001849,Adenocarcinoma,Serrated adenoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-001.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-002.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-003.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-004.png,GT2012358,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-005.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-006.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-007.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-008.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-009.png,GT2012358,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-010.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-011.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-012.png,GT2012358,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012358-2-400-013.png,GT2012358,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Polyp/image/GT2012358-1-400-001.png,GT2012358,Polyp,Normal,Normal
+data/EBHI-SEG/Polyp/image/GT2012358-1-400-002.png,GT2012358,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GT2012358-1-400-003.png,GT2012358,Polyp,Normal,Normal
+data/EBHI-SEG/Polyp/image/GT2012358-1-400-004.png,GT2012358,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GT2012358-1-400-005.png,GT2012358,Polyp,Normal,Polyp
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-001.png,GT2012508,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-002.png,GT2012508,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-003.png,GT2012508,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-004.png,GT2012508,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-005.png,GT2012508,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-006.png,GT2012508,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-007.png,GT2012508,Adenocarcinoma,Adenocarcinoma,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-008.png,GT2012508,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-009.png,GT2012508,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-010.png,GT2012508,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2012508-3-400-011.png,GT2012508,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-001.png,GT2012508,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-002.png,GT2012508,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-003.png,GT2012508,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-004.png,GT2012508,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-005.png,GT2012508,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-006.png,GT2012508,High-grade IN,Adenocarcinoma,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GT2012508-1-400-007.png,GT2012508,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014780-1-400-001.png,GT2014780,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014780-1-400-002.png,GT2014780,Low-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014780-2-400-001.png,GT2014780,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014780-2-400-002.png,GT2014780,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014780-3-400-001.png,GT2014780,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014780-3-400-002.png,GT2014780,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Polyp/image/GT2014780-1-400-001.png,GT2014780,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GT2014780-1-400-002.png,GT2014780,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Adenocarcinoma/image/GT2014789-2-400-001.png,GT2014789,Adenocarcinoma,Normal,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2014789-2-400-002.png,GT2014789,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2014789-2-400-003.png,GT2014789,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2014789-2-400-004.png,GT2014789,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2014789-2-400-005.png,GT2014789,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2014789-2-400-006.png,GT2014789,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Low-grade IN/image/GT2014789-1-400-001.png,GT2014789,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014789-1-400-002.png,GT2014789,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014789-1-400-003.png,GT2014789,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014789-1-400-004.png,GT2014789,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Polyp/image/GT2014789-1-400-001.png,GT2014789,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GT2014789-1-400-002.png,GT2014789,Polyp,Normal,Normal
+data/EBHI-SEG/Low-grade IN/image/GT2014804-1-400-001.png,GT2014804,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014804-1-400-002.png,GT2014804,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2014804-1-400-003.png,GT2014804,Low-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2016795-1-400-001.png,GT2016795,Low-grade IN,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Low-grade IN/image/GT2016795-1-400-002.png,GT2016795,Low-grade IN,Serrated adenoma,Low-grade IN
+data/EBHI-SEG/Polyp/image/GT2016795-2-400-001.png,GT2016795,Polyp,Normal,Normal
+data/EBHI-SEG/Adenocarcinoma/image/GT2016836-1-400-001.png,GT2016836,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2016836-1-400-002.png,GT2016836,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2017148-1-400-001.png,GT2017148,Adenocarcinoma,High-grade IN,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2017148-1-400-002.png,GT2017148,Adenocarcinoma,Normal,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GT2017148-1-400-003.png,GT2017148,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Normal/image/GT2017148-2-400-001.png,GT2017148,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2017148-2-400-002.png,GT2017148,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2017148-2-400-003.png,GT2017148,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2017148-2-400-004.png,GT2017148,Normal,Low-grade IN,Normal
+data/EBHI-SEG/Normal/image/GT2017148-2-400-005.png,GT2017148,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2017148-2-400-006.png,GT2017148,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2017148-2-400-007.png,GT2017148,Normal,Low-grade IN,Normal
+data/EBHI-SEG/Low-grade IN/image/GT2018275-1-400-001.png,GT2018275,Low-grade IN,Serrated adenoma,High-grade IN
+data/EBHI-SEG/Polyp/image/GT2100092-1-400-001.png,GT2100092,Polyp,Low-grade IN,Normal
+data/EBHI-SEG/Serrated adenoma/image/GT2100092-2-400-001.png,GT2100092,Serrated adenoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GT2100092-2-400-002.png,GT2100092,Serrated adenoma,Normal,Serrated adenoma
+data/EBHI-SEG/High-grade IN/image/GT2100093-4-400-001.png,GT2100093,High-grade IN,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/High-grade IN/image/GT2100093-4-400-002.png,GT2100093,High-grade IN,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/High-grade IN/image/GT2100093-4-400-003.png,GT2100093,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GT2100093-1-400-001.png,GT2100093,Low-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Normal/image/GT2100093-1-400-001.png,GT2100093,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2100093-1-400-002.png,GT2100093,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2100093-4-400-001.png,GT2100093,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2100093-4-400-002.png,GT2100093,Normal,Normal,Normal
+data/EBHI-SEG/Normal/image/GT2100093-4-400-003.png,GT2100093,Normal,Normal,Polyp
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-001.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-002.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-003.png,GTXC2012096,Low-grade IN,Low-grade IN,Normal
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-004.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-005.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-006.png,GTXC2012096,Low-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-007.png,GTXC2012096,Low-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-2-400-008.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-3-400-001.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-3-400-002.png,GTXC2012096,Low-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2012096-3-400-003.png,GTXC2012096,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Normal/image/GTXC2012096-4-400-001.png,GTXC2012096,Normal,Low-grade IN,Normal
+data/EBHI-SEG/Normal/image/GTXC2012096-4-400-002.png,GTXC2012096,Normal,Low-grade IN,Normal
+data/EBHI-SEG/Normal/image/GTXC2012096-4-400-003.png,GTXC2012096,Normal,Normal,Normal
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-001.png,GTXC2012151,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-002.png,GTXC2012151,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-003.png,GTXC2012151,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-004.png,GTXC2012151,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-005.png,GTXC2012151,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-006.png,GTXC2012151,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-007.png,GTXC2012151,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-008.png,GTXC2012151,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-009.png,GTXC2012151,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2012151-2-400-010.png,GTXC2012151,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2012151-1-400-001.png,GTXC2012151,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2012151-1-400-002.png,GTXC2012151,High-grade IN,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/High-grade IN/image/GTXC2012151-1-400-003.png,GTXC2012151,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTxc2012829-2-400-001.png,GTXC2012829,High-grade IN,High-grade IN,Serrated adenoma
+data/EBHI-SEG/High-grade IN/image/GTxc2012829-2-400-002.png,GTXC2012829,High-grade IN,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/High-grade IN/image/GTxc2012829-2-400-003.png,GTXC2012829,High-grade IN,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-001.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-002.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-003.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-004.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-005.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-006.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012829-1-400-007.png,GTXC2012829,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012904-1-400-001.png,GTXC2012904,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012904-1-400-002.png,GTXC2012904,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012904-1-400-003.png,GTXC2012904,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012904-1-400-004.png,GTXC2012904,Low-grade IN,Low-grade IN,Polyp
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-3-400-001.png,GTXC2012986,Low-grade IN,High-grade IN,Serrated adenoma
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-001.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-002.png,GTXC2012986,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-003.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-004.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-005.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-006.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-4-400-007.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-9-400-001.png,GTXC2012986,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-9-400-002.png,GTXC2012986,Low-grade IN,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-9-400-003.png,GTXC2012986,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-9-400-004.png,GTXC2012986,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2012986-9-400-005.png,GTXC2012986,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013066-2-400-001.png,GTXC2013066,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013066-2-400-002.png,GTXC2013066,Low-grade IN,Serrated adenoma,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013066-2-400-003.png,GTXC2013066,Low-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Polyp/image/GTXC2013066-1-400-001.png,GTXC2013066,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2013066-1-400-002.png,GTXC2013066,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2013066-1-400-003.png,GTXC2013066,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2013066-1-400-004.png,GTXC2013066,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2013066-1-400-005.png,GTXC2013066,Polyp,Polyp,Normal
+data/EBHI-SEG/Polyp/image/GTXC2013066-1-400-006.png,GTXC2013066,Polyp,Polyp,Polyp
+data/EBHI-SEG/Low-grade IN/image/GTxc2013458-2-400-001.png,GTXC2013458,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013458-2-400-002.png,GTXC2013458,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013458-2-400-003.png,GTXC2013458,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013458-2-400-004.png,GTXC2013458,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Polyp/image/GTxc2013458-1-400-001.png,GTXC2013458,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTxc2013458-1-400-002.png,GTXC2013458,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTxc2013458-1-400-003.png,GTXC2013458,Polyp,Normal,Polyp
+data/EBHI-SEG/Low-grade IN/image/GTxc2013943-1-400-001.png,GTXC2013943,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2013943-1-400-002.png,GTXC2013943,Low-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Polyp/image/GTxc2013943-2-400-001.png,GTXC2013943,Polyp,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2014129-1-400-005.png,GTXC2014129,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2014129-1-400-006.png,GTXC2014129,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2014129-1-400-001.png,GTXC2014129,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2014129-1-400-002.png,GTXC2014129,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2014129-1-400-003.png,GTXC2014129,Low-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2014129-1-400-004.png,GTXC2014129,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-2-400-001.png,GTXC2014129,Serrated adenoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-2-400-002.png,GTXC2014129,Serrated adenoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-2-400-003.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-3-400-001.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-3-400-002.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-3-400-003.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-3-400-004.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-3-400-005.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-4-400-001.png,GTXC2014129,Serrated adenoma,High-grade IN,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-4-400-002.png,GTXC2014129,Serrated adenoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-4-400-003.png,GTXC2014129,Serrated adenoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-4-400-004.png,GTXC2014129,Serrated adenoma,Serrated adenoma,Serrated adenoma
+data/EBHI-SEG/Serrated adenoma/image/GTXC2014129-4-400-005.png,GTXC2014129,Serrated adenoma,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014131-1-400-006.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014131-1-400-007.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014131-1-400-008.png,GTXC2014131,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014131-1-400-009.png,GTXC2014131,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014131-1-400-010.png,GTXC2014131,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-1-400-001.png,GTXC2014131,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-1-400-002.png,GTXC2014131,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-1-400-003.png,GTXC2014131,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-1-400-004.png,GTXC2014131,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-1-400-005.png,GTXC2014131,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-001.png,GTXC2014131,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-002.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-003.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-004.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-005.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-006.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2014131-3-400-007.png,GTXC2014131,Adenocarcinoma,Adenocarcinoma,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTxc2014131-2-400-001.png,GTXC2014131,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTxc2014131-2-400-002.png,GTXC2014131,High-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTxc2014131-2-400-003.png,GTXC2014131,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-001.png,GTXC2014153,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-002.png,GTXC2014153,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-003.png,GTXC2014153,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-004.png,GTXC2014153,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-005.png,GTXC2014153,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-006.png,GTXC2014153,Adenocarcinoma,High-grade IN,Serrated adenoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-007.png,GTXC2014153,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-008.png,GTXC2014153,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2014153-3-400-009.png,GTXC2014153,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Low-grade IN/image/GTXC2014153-2-400-001.png,GTXC2014153,Low-grade IN,Serrated adenoma,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2014153-2-400-002.png,GTXC2014153,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2014153-2-400-003.png,GTXC2014153,Low-grade IN,Serrated adenoma,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2014153-2-400-004.png,GTXC2014153,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2014153-2-400-005.png,GTXC2014153,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Polyp/image/GTxc2014153-1-400-001.png,GTXC2014153,Polyp,Low-grade IN,Normal
+data/EBHI-SEG/Polyp/image/GTxc2014153-1-400-002.png,GTXC2014153,Polyp,Serrated adenoma,Polyp
+data/EBHI-SEG/Polyp/image/GTxc2014153-1-400-003.png,GTXC2014153,Polyp,Adenocarcinoma,Normal
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-001.png,GTXC2015349,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-002.png,GTXC2015349,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-003.png,GTXC2015349,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-004.png,GTXC2015349,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-005.png,GTXC2015349,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-006.png,GTXC2015349,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-007.png,GTXC2015349,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-008.png,GTXC2015349,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-009.png,GTXC2015349,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015349-2-400-010.png,GTXC2015349,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Polyp/image/GTXC2015349-1-400-001.png,GTXC2015349,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2015349-1-400-002.png,GTXC2015349,Polyp,Serrated adenoma,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2015349-1-400-003.png,GTXC2015349,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2015349-1-400-004.png,GTXC2015349,Polyp,Normal,Polyp
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015354-1-400-001.png,GTXC2015354,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015354-1-400-002.png,GTXC2015354,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015354-1-400-003.png,GTXC2015354,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015354-1-400-004.png,GTXC2015354,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015354-1-400-005.png,GTXC2015354,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015354-1-400-006.png,GTXC2015354,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-001.png,GTXC2015362,Adenocarcinoma,High-grade IN,Low-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-002.png,GTXC2015362,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-003.png,GTXC2015362,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-004.png,GTXC2015362,Adenocarcinoma,Serrated adenoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-005.png,GTXC2015362,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-006.png,GTXC2015362,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-007.png,GTXC2015362,Adenocarcinoma,Serrated adenoma,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015362-9-400-008.png,GTXC2015362,Adenocarcinoma,Adenocarcinoma,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-1-400-001.png,GTXC2015362,High-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-1-400-002.png,GTXC2015362,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-1-400-003.png,GTXC2015362,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-9-400-001.png,GTXC2015362,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-9-400-002.png,GTXC2015362,High-grade IN,Serrated adenoma,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-9-400-003.png,GTXC2015362,High-grade IN,Serrated adenoma,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015362-9-400-004.png,GTXC2015362,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-1-400-001.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-1-400-002.png,GTXC2015362,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-3-400-001.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-3-400-002.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-3-400-003.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-4-400-001.png,GTXC2015362,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-4-400-002.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-5-400-001.png,GTXC2015362,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-5-400-002.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-5-400-003.png,GTXC2015362,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-6-400-001.png,GTXC2015362,Low-grade IN,Low-grade IN,Polyp
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-6-400-002.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-6-400-003.png,GTXC2015362,Low-grade IN,High-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-6-400-004.png,GTXC2015362,Low-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015362-6-400-005.png,GTXC2015362,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015371-1-400-001.png,GTXC2015371,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015371-1-400-002.png,GTXC2015371,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015371-1-400-003.png,GTXC2015371,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015371-1-400-004.png,GTXC2015371,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015371-1-400-005.png,GTXC2015371,Adenocarcinoma,Low-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTXC2015371-1-400-006.png,GTXC2015371,Adenocarcinoma,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015371-1-400-001.png,GTXC2015371,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015371-1-400-002.png,GTXC2015371,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015371-1-400-003.png,GTXC2015371,High-grade IN,Serrated adenoma,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015371-1-400-004.png,GTXC2015371,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/High-grade IN/image/GTXC2015371-1-400-005.png,GTXC2015371,High-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015407-1-400-001.png,GTXC2015407,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015407-1-400-002.png,GTXC2015407,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015407-1-400-003.png,GTXC2015407,Low-grade IN,Adenocarcinoma,High-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015407-1-400-004.png,GTXC2015407,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015407-1-400-005.png,GTXC2015407,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTXC2015407-1-400-006.png,GTXC2015407,Low-grade IN,High-grade IN,High-grade IN
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2110176-3-400-001.png,GTXC2110176,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2110176-3-400-002.png,GTXC2110176,Adenocarcinoma,Adenocarcinoma,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2110176-3-400-003.png,GTXC2110176,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2110176-3-400-004.png,GTXC2110176,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2110176-3-400-005.png,GTXC2110176,Adenocarcinoma,High-grade IN,Adenocarcinoma
+data/EBHI-SEG/Adenocarcinoma/image/GTxc2110176-3-400-006.png,GTXC2110176,Adenocarcinoma,Low-grade IN,Adenocarcinoma
+data/EBHI-SEG/Low-grade IN/image/GTxc2110176-2-400-001.png,GTXC2110176,Low-grade IN,Low-grade IN,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2110176-2-400-002.png,GTXC2110176,Low-grade IN,Serrated adenoma,Low-grade IN
+data/EBHI-SEG/Low-grade IN/image/GTxc2110176-2-400-003.png,GTXC2110176,Low-grade IN,Low-grade IN,High-grade IN
+data/EBHI-SEG/Polyp/image/GTxc2110176-1-400-001.png,GTXC2110176,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTxc2110176-1-400-002.png,GTXC2110176,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-001.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-002.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-003.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-004.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-005.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-006.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-007.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-008.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-009.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-1-400-010.png,GTXC2110491,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-001.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-002.png,GTXC2110491,Polyp,Low-grade IN,Serrated adenoma
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-003.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-004.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-005.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-006.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-007.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-008.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-009.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-3-400-010.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-001.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-002.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-003.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-004.png,GTXC2110491,Polyp,Low-grade IN,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-005.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-006.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110491-4-400-007.png,GTXC2110491,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-001.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-002.png,GTXC2110530,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-003.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-004.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-005.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-006.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-007.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-008.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-009.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-010.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-011.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-012.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-013.png,GTXC2110530,Polyp,Polyp,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-014.png,GTXC2110530,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-015.png,GTXC2110530,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-016.png,GTXC2110530,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-017.png,GTXC2110530,Polyp,Normal,Polyp
+data/EBHI-SEG/Polyp/image/GTXC2110530-1-400-018.png,GTXC2110530,Polyp,Normal,Polyp

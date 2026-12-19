@@ -85,16 +85,18 @@ show_menu() {
     echo -e "  ${BOLD}7${RESET})  [Cost]  Computational Efficiency & Carbon Footprint Analysis"
     echo -e "  ${BOLD}8${RESET})  [CPU]   PyTorch CPU Inference Latency Microbenchmark (Batch Size 1)"
     echo -e "  ${BOLD}9${RESET})  [PTQ]   PyTorch FX INT8 Static Quantization Benchmark"
-    echo -e "  ${BOLD}10${RESET}) [ONNX]  Matched-Runtime ONNX FP32 & Static INT8 Benchmark (6 Models)"
+    echo -e "  ${BOLD}10${RESET}) [ONNX]  Matched-Runtime ONNX FP32 & Static INT8 Benchmark (8 Models)"
     echo -e "  ${BOLD}11${RESET}) [Mask]  Foreground Masking Sensitivity Sweep (0.80 / 0.85 / 0.90, 10 Seeds)"
     echo -e "  ${BOLD}12${RESET}) [Train] Grouped-Split Transfer Retraining (CRC-5000, EBHI-SEG, CRC-HGD-v1 fixed)"
     echo -e "  ${BOLD}13${RESET}) [Train] Distilled Baseline CNN + MobileNetV2 KD (Seeds 42, 43, 44; 60 Epochs)"
     echo -e "  ${BOLD}14${RESET}) [Stat]  Recompute Final 60-Epoch 3-Seed Tables & Statistical Tests (CPU)"
     echo -e "  ${BOLD}15${RESET}) [Train] Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44 from scratch)"
-    echo -e "  ${BOLD}16${RESET}) [Train] Controlled KD Ablations (SEBlock, CoordAttn, Width-Only; 3 Seeds)"
+    echo -e "  ${BOLD}16${RESET}) [Train] Controlled KD Ablations (SEBlock, CoordAttn, Width-Only, ShuffleNetV2, Cells B/C)"
     echo -e "  ${BOLD}17${RESET}) [Audit] STARC-9 Deduplication Sensitivity Check"
     echo -e "  ${BOLD}18${RESET}) [Eval]  Verify Frozen Final-60 CRC-5000 & STARC-9 Metrics (CPU)"
-    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11, 14, 18)"
+    echo -e "  ${BOLD}19${RESET}) [Stat]  Verify Paired Cluster Bootstrap & Kather Patient Results (CPU)"
+    echo -e "  ${BOLD}20${RESET}) [Stat]  Verify Round 2 2x2 Ablation & 3-Seed ShuffleNetV2 Contrasts (CPU)"
+    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11, 14, 18-20)"
     echo -e "  ${BOLD}0${RESET})         Exit Console\n"
 }
 
@@ -103,7 +105,7 @@ if [ $# -ge 1 ] && [ -n "${1:-}" ]; then
     NON_INTERACTIVE=true
 else
     show_menu
-    read -r -p "Select a task to run (1-18, all, or 0): " choice
+    read -r -p "Select a task to run (1-20, all, or 0): " choice
     NON_INTERACTIVE=false
 fi
 
@@ -186,13 +188,13 @@ run_task() {
             "$PYTHON" scripts/quantize_int8.py
             ;;
         10)
-            echo -e "\n${BOLD}${BLUE}--- [10] Matched-Runtime ONNX FP32 & Static INT8 Benchmark (6 Models) ---${RESET}"
+            echo -e "\n${BOLD}${BLUE}--- [10] Matched-Runtime ONNX FP32 & Static INT8 Benchmark (8 Models) ---${RESET}"
             require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
             require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
             require_file "configs/onnx_int8_benchmark.yaml"
             require_py_module onnx
             require_py_module onnxruntime
-            "$PYTHON" scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml
+            "$PYTHON" scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml --save_csv
             ;;
         11)
             echo -e "\n${BOLD}${BLUE}--- [11] Foreground Masking Sensitivity Sweep (0.80/0.85/0.90, 10 Seeds) ---${RESET}"
@@ -222,7 +224,11 @@ run_task() {
             require_file "scripts/recompute_final60_stats.py"
             require_py_module pandas
             require_py_module scipy
-            "$PYTHON" scripts/recompute_final60_stats.py
+            if [ -d "outputs/logs_kd_mobilenet" ]; then
+                "$PYTHON" scripts/recompute_final60_stats.py
+            else
+                "$PYTHON" scripts/recompute_final60_stats.py --from-paired
+            fi
             ;;
         15)
             echo -e "\n${BOLD}${BLUE}--- [15] Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44) ---${RESET}"
@@ -232,19 +238,22 @@ run_task() {
             "$PYTHON" scripts/run_medlite_final60.py
             ;;
         16)
-            echo -e "\n${BOLD}${BLUE}--- [16] Controlled KD Ablations (SEBlock, CoordAttn, Width-Only; 3 Seeds) ---${RESET}"
+            echo -e "\n${BOLD}${BLUE}--- [16] Controlled KD Ablations & Round 2 Configs ---${RESET}"
             require_dir "data/NCT-CRC-HE-100K" "Run: $PYTHON scripts/download_data.py"
             require_dir "data/CRC-VAL-HE-7K" "Run: $PYTHON scripts/download_data.py"
             require_file "outputs/checkpoints_mobilenetv2/ckpt_epoch057_acc0.9918.pt"
             "$PYTHON" scripts/run_controlled_kd.py --configs \
                 configs/kd_seblock_seed42.yaml configs/kd_seblock_seed43.yaml configs/kd_seblock_seed44.yaml \
                 configs/kd_coord_seed42.yaml configs/kd_coord_seed43.yaml configs/kd_coord_seed44.yaml \
-                configs/kd_width_only_seed42.yaml configs/kd_width_only_seed43.yaml configs/kd_width_only_seed44.yaml
+                configs/kd_width_only_seed42.yaml configs/kd_width_only_seed43.yaml configs/kd_width_only_seed44.yaml \
+                configs/kd_shufflenetv2_seed42.yaml configs/kd_shufflenetv2_seed43.yaml configs/kd_shufflenetv2_seed44.yaml \
+                configs/kd_cellB_stainnorm_seed42.yaml configs/kd_cellC_multiscale_seed42.yaml
             ;;
         17)
             echo -e "\n${BOLD}${BLUE}--- [17] STARC-9 Deduplication Sensitivity Check ---${RESET}"
             require_file "scripts/eval_frozen_external.py"
             require_file "results/starc9_duplicate_pairs.csv"
+            require_file "results/starc9_per_image_predictions.csv.gz"
             "$PYTHON" scripts/eval_frozen_external.py --dataset starc9 \
                 --duplicate-pairs results/starc9_duplicate_pairs.csv \
                 --starc9-predictions results/starc9_per_image_predictions.csv.gz \
@@ -256,9 +265,23 @@ run_task() {
             require_file "results/revision_eval_30min/consolidated_final60_frozen_eval.csv"
             "$PYTHON" results/revision_eval_30min/verify_from_raw_predictions.py
             ;;
+        19)
+            echo -e "\n${BOLD}${BLUE}--- [19] Paired Case-Clustered Transfer & Kather Patient Verification (CPU) ---${RESET}"
+            require_file "scripts/recompute_cluster_bootstrap.py"
+            require_py_module pandas
+            require_py_module scipy
+            "$PYTHON" scripts/recompute_cluster_bootstrap.py
+            ;;
+        20)
+            echo -e "\n${BOLD}${BLUE}--- [20] Round 2 2x2 Factorial & 3-Seed ShuffleNetV2 Verification (CPU) ---${RESET}"
+            require_file "scripts/recompute_round2_comparisons.py"
+            require_py_module pandas
+            require_py_module scipy
+            "$PYTHON" scripts/recompute_round2_comparisons.py
+            ;;
         a|all)
             echo -e "\n${BOLD}${MAGENTA}======================================================================${RESET}"
-            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11, 14, 18)  ${RESET}"
+            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11, 14, 18-20)  ${RESET}"
             echo -e "${BOLD}${MAGENTA}======================================================================${RESET}"
             run_task 1
             run_task 3
@@ -272,6 +295,8 @@ run_task() {
             run_task 11
             run_task 14
             run_task 18
+            run_task 19
+            run_task 20
             local kd_base_ckpt="outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt"
             if [ -f "$kd_base_ckpt" ]; then
                 echo -e "\n${BOLD}${BLUE}--- [Extra] Distilled Baseline CNN (Seed 42) Evaluation ---${RESET}"

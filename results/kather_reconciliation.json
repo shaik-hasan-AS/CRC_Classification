@@ -1,0 +1,82 @@
+{
+  "models": {
+    "scratch_3ep_ckpt002": {
+      "checkpoint": "outputs/checkpoints_kather_scratch/ckpt_epoch002_acc0.6388.pt",
+      "patch_n": 78249,
+      "patch_acc_pct": 63.8526,
+      "patch_macro_f1": 0.5472,
+      "patient_n": 109,
+      "patient_correct": 72,
+      "patient_acc_pct": 66.055,
+      "patient_wilson_95ci": [
+        56.75,
+        74.26
+      ],
+      "patient_macro_f1": 0.5388
+    },
+    "pretrained_3ep_ckpt002": {
+      "checkpoint": "outputs/checkpoints_kather/ckpt_epoch002_acc0.7306.pt",
+      "patch_n": 78249,
+      "patch_acc_pct": 73.0259,
+      "patch_macro_f1": 0.6313,
+      "patient_n": 109,
+      "patient_correct": 89,
+      "patient_acc_pct": 81.6514,
+      "patient_wilson_95ci": [
+        73.35,
+        87.8
+      ],
+      "patient_macro_f1": 0.7475
+    },
+    "pretrained_15ep_ckpt013": {
+      "checkpoint": "outputs/checkpoints_kather_v2/ckpt_epoch013_acc0.8797.pt",
+      "patch_n": 78249,
+      "patch_acc_pct": 75.5013,
+      "patch_macro_f1": 0.6565,
+      "patient_n": 109,
+      "patient_correct": 89,
+      "patient_acc_pct": 81.6514,
+      "patient_wilson_95ci": [
+        73.35,
+        87.8
+      ],
+      "patient_macro_f1": 0.7475
+    },
+    "pretrained_30ep_ckpt024": {
+      "checkpoint": "outputs/checkpoints_kather_v2/ckpt_epoch024_acc0.8258.pt",
+      "patch_n": 78249,
+      "patch_acc_pct": 72.3741,
+      "patch_macro_f1": 0.6347,
+      "patient_n": 109,
+      "patient_correct": 91,
+      "patient_acc_pct": 83.4862,
+      "patient_wilson_95ci": [
+        75.4,
+        89.29
+      ],
+      "patient_macro_f1": 0.7837
+    }
+  },
+  "paired": {
+    "scratch_model": "scratch_3ep_ckpt002",
+    "pretrained_model": "pretrained_15ep_ckpt013",
+    "delta_patient_acc_pp": 15.5964,
+    "delta_patient_acc_boot95": [
+      6.42,
+      24.77
+    ],
+    "delta_patient_mf1": 0.2087,
+    "delta_patient_mf1_boot95": [
+      0.0911,
+      0.3227
+    ],
+    "patient_mcnemar_table": {
+      "both_ok": 67,
+      "scratch_only": 5,
+      "pretrained_only": 22,
+      "both_wrong": 15
+    },
+    "patient_mcnemar_exact_p": 0.0015137195587158203,
+    "elapsed_s": 452.0
+  }
+}

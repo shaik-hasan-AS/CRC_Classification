@@ -1,3 +1,7 @@
+> **[HISTORICAL ARCHIVE — SUPERSEDED BY IEEE ACCESS ROUND 2 MANUSCRIPT (`Access-2026-51767`)]**
+> Numbers in this file reflect early development logs (prior 200-epoch `96.47% +/- 0.22%` archive, `1.65 ms` / `0.72 MB` legacy quant notes, `0.726 GMACs` mislabeled as GFLOPs, or `63.88%` patch-level Kather scratch accuracy).
+> Authoritative Round 2 metrics: `MedLite-CRC + KD` (`0.482M`, `0.7259 GMACs / 1.4517 GFLOPs`) = `96.27%` canonical seed-42 (`95.73% +/- 0.61%` 60-ep 3-seed mean vs. `Plain CNN + KD` `95.66% +/- 0.08%`, `p=0.876`), INT8 `5.45 ms` / `0.60 MiB` on Ryzen 7 7840HS CPU, `CRC-HGD-v1` `47.80% -> 54.92%`, Kather patient-level `66.06% -> 81.65%`.
+
 # 📝 Ablation Study Notes: Failures & Discoveries
 
 *You can use these exact narratives for the Ablation Study (Table 3) in your research paper. They provide excellent scientific justification for why MedLite-CRC V1 is the optimal architecture.*

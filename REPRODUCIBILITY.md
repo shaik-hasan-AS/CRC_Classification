@@ -71,7 +71,7 @@ Datasets are **not** tracked in Git (`data/*/` is excluded in `.gitignore`).
   - Checkpoint: `outputs/checkpoints_kd_mobilenet/ckpt_epoch058_acc0.9946.pt` (99.46% NCT-100K val; **96.27%** unmasked on `CRC-VAL-HE-7K`).
 - **3-Seed KD Runs (Canonical 60-Epoch Protocol — Seeds 42, 43, 44):**
   - All five controlled 3-seed KD families share the identical **60-epoch** budget, `MobileNetV2` teacher (`ckpt_epoch057_acc0.9918.pt`, `T=3.0`, `alpha=0.4`), `AdamW` (`lr: 0.001`, `warmup_epochs: 3`, `patience: 15`), and `NCT-CRC-HE-100K` preprocessing/augmentation:
-    - **MedLite-CRC + KD (`0.482M`, `482,095` params):** `configs/kd_mobilenet_teacher.yaml` (`42`), `configs/kd_mobilenet_seed43_final60.yaml` (`43`), `configs/kd_mobilenet_seed44_final60.yaml` (`44`) → Unmasked Mean **`95.73% ± 0.61%`** (`96.27%`, `95.07%`, `95.85%`; Macro-F1 `0.9437 ± 0.0084`); Masked `0.85` Mean **`95.73% ± 0.28%`**. *(Note: Earlier Sep 21–22 200-epoch `200`-cap runs early-stopped at epochs 116/122 with `96.44%`/`96.70%`; the 60-epoch runs replace them for strict epoch-budget parity.)*
+    - **MedLite-CRC + KD (`0.482M`, `482,095` params):** `configs/kd_mobilenet_teacher.yaml` (`42`), `configs/kd_mobilenet_seed43_final60.yaml` (`43`), `configs/kd_mobilenet_seed44_final60.yaml` (`44`) → Unmasked Mean **`95.73% ± 0.61%`** (`96.27%`, `95.07%`, `95.85%`; Macro-F1 `0.9437 ± 0.0085` (`0.0084` CSV-rounded)); Masked `0.85` Mean **`95.73% ± 0.28%`**. *(Note: Earlier Sep 21–22 200-epoch `200`-cap runs early-stopped at epochs 116/122 with `96.44%`/`96.70%`; the 60-epoch runs replace them for strict epoch-budget parity.)*
     - **Width-Only CNN + KD (`0.481M`, `480,588` params, `base_channels: 33`):** `configs/kd_width_only_seed{42,43,44}.yaml` (`use_stain_norm: false`, `use_multiscale: false`, `attention_type: none`) → Unmasked Mean **`95.71% ± 0.44%`** (`95.21%`, `95.85%`, `96.06%`).
     - **Baseline CNN + KD (`0.453M`, `452,585` params, `base_channels: 32`):** `configs/kd_baseline_seed{42,43,44}.yaml` → Unmasked Mean **`95.66% ± 0.08%`** (`95.63%`, `95.75%`, `95.60%`).
     - **Coordinate Attention + KD (`0.488M`, `488,255` params):** `configs/kd_coord_seed{42,43,44}.yaml` (`attention_type: coord`) → Unmasked Mean **`95.26% ± 0.35%`** (`95.08%`, `95.03%`, `95.67%`).
@@ -139,8 +139,8 @@ Datasets are **not** tracked in Git (`data/*/` is excluded in `.gitignore`).
      - Test (2 slides: `09, 10`): 471 images (all 7 classes).
   2. **EBHI-SEG (6 classes, 2,228 biopsy `image/` PNGs):** Grouped by case-ID filename prefix (e.g., `GT2001837`, case-insensitive) via greedy stratified group splitting (`70/15/15`, seed `42`).
      - Train: 1,530 images (296 prefixes) | Val: 347 images (27 prefixes) | Test: 351 images (31 prefixes); all 6 classes present in all three splits.
-  3. **CRC-HGD-v1 (5 classes, 1,914 images, fixed regex `r"CRC_G\d+__?(\d+)_"`):** Grouped by `CASE_<ID>` for Grades 1–3, `MIXED_M1`..`MIXED_M7` for `Mixed_Normal_Tumoral_Colon`, and `NORM_01`/`NORM_02` for `Normal_Colon`.
-     - Train: 1,330 images (125 groups) | Val: 289 images (18 groups) | Test: 295 images (18 groups); Scratch `47.80%` vs. Pretrained `54.92%` (exact McNemar `p=0.0375`).
+  3. **CRC-HGD-v1 (5 classes, 1,914 images, fixed regex `r"CRC_G\d+__?(\d+)_"`):** Case/slide-grouped by `CASE_<ID>`, `MIXED_M1`..`M7`, and `NORM_01`/`02`.
+     - Train: 1,330 images (125 groups) | Val: 289 images (18 groups) | Test: 295 images (18 groups); Scratch `47.80%` vs. Pretrained `54.92%` (`+7.12 pp`, paired cluster 95% CI `[-3.09, +17.30] pp`, cluster sign-flip `p=0.0844` inconclusive; exploratory tile McNemar `p=0.0375`).
 
 ---
 
@@ -163,3 +163,18 @@ Evaluates the frozen 60-epoch `NCT-100K`-trained `MedLite-CRC + KD` checkpoints 
   ```
   - **CRC-5000 (`resize_224`, `n=4,375`):** `72.06% ± 0.96%` Acc (`Macro-F1 0.6844 ± 0.0135`)
   - **STARC-9 aligned 8-class (`n=82,500`):** `57.00% ± 1.55%` Acc (`Macro-F1 0.5535 ± 0.0202`; deduplicated `82,430`: `56.98% ± 1.54%`)
+
+---
+
+## 9. Round 2 Component Factorial, 3-Seed `ShuffleNetV2 + KD`, & Cluster Bootstrap
+
+- **Exploratory Seed-42 `2×2` Component Factorial (`configs/kd_cellB_stainnorm_seed42.yaml`, `configs/kd_cellC_multiscale_seed42.yaml`):**
+  - Isolates `LearnableStainNorm` (`Cell B`: `95.40%` unmasked / `95.79%` masked) and `MultiScaleBranch` (`Cell C`: `96.11%` unmasked / `96.32%` masked) relative to `Plain CNN + KD` (`Cell A`: `95.63%`) and full `MedLite-CRC + KD` (`Cell D`: `96.27%`) under the identical `60`-epoch MobileNetV2 KD protocol.
+- **Matched 3-Seed `ShuffleNetV2 + KD` (`configs/kd_shufflenetv2_seed{42,43,44}.yaml`):**
+  - Sequential `60`-epoch `MobileNetV2` distillation across seeds `42, 43, 44` (`94.47%`, `94.39%`, `94.62%` → `94.49% ± 0.12%` unmasked).
+- **Verify All Round 2 Comparisons & Paired Case-Clustered Transfer Bootstrap on CPU (zero GPU / zero dataset needed):**
+  ```bash
+  python scripts/recompute_round2_comparisons.py
+  python scripts/recompute_cluster_bootstrap.py
+  ```
+  Recomputes the `2×2` factorial main/interaction effects from `results/component_ablation_results.csv`, the exploratory `df=2` paired tests from `results/matched_baseline_results.csv`, `B=10,000` paired case-clustered bootstrap CIs (`EBHI-SEG`, `CRC-HGD-v1`, descriptive `CRC-5000`) from `results/grouped_predictions/*.csv`, and official `k=109` patient-disjoint `Kather MSI/MSS` metrics from `results/kather_patient_predictions.csv`.

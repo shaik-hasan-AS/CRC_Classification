@@ -9,9 +9,13 @@ data/*/
 *.zip
 *.tar.gz
 
-# Outputs, logs, checkpoints, W&B runs
+# Outputs, logs, checkpoints, ONNX binaries, W&B runs
 outputs/
 wandb/
+*.pt
+*.pth
+*.onnx
+*.onnx.data
 
 # IDE, OS, caches, temporary files
 .vscode/
@@ -27,12 +31,14 @@ configs/temp_*.yaml
 *.bak
 *.swp
 *~
+Humanizer_SKILL.md
 
-# Unpublished manuscript drafts, LaTeX builds, and local review documents
+# Unpublished manuscript drafts, LaTeX builds, and local review/revision bundles
 docs/*manuscript*
 *manuscript*
 manuscripts/
 MedLite_CRC_Final_Corrected/
+MedLite_CRC_Round2_Revision/
 medlite_revision_evidence/
 latex_source/
 *.docx

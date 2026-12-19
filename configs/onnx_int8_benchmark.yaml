@@ -63,6 +63,16 @@ models:
     params_m: 23.526
     config: "configs/baseline_resnet50.yaml"
     checkpoint: "outputs/checkpoints_resnet50/ckpt_epoch036_acc0.9853.pt"
+  - label: "Baseline CNN + KD (Seed 42)"
+    name: "MedLiteCRC"
+    params_m: 0.453
+    config: "configs/kd_baseline_seed42.yaml"
+    checkpoint: "outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt"
+  - label: "Width-Only CNN + KD (Seed 42)"
+    name: "MedLiteCRC"
+    params_m: 0.481
+    config: "configs/kd_width_only_seed42.yaml"
+    checkpoint: "outputs/checkpoints_kd_width_only_seed42/ckpt_epoch050_acc0.9936.pt"
 
 outputs:
   onnx_dir: "outputs/onnx_benchmark"

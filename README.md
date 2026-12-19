@@ -6,11 +6,11 @@
 
 ## Overview
 
-**MedLite-CRC** is an attention-free convolutional neural network with **0.482M parameters** (**0.726 GFLOPs** at 224×224) designed for nine-class colorectal histopathology tissue classification under cross-site stain and scanner shifts. It pairs a 6-parameter learnable RGB stain adaptation layer (`LearnableStainNorm`) with a parallel depthwise-separable multi-scale branch (`3×3`, `5×5`, `7×7` kernels), depthwise residual blocks (`DWResBlock`), and knowledge distillation (KD) from a structurally aligned MobileNetV2 teacher.
+**MedLite-CRC** is an attention-free convolutional neural network with **0.482M parameters** (**0.7259 GMACs / 1.4517 GFLOPs** at 224×224) designed for nine-class colorectal histopathology tissue classification under cross-site stain and scanner shifts. It pairs a 6-parameter learnable RGB stain adaptation layer (`LearnableStainNorm`) with a parallel depthwise-separable multi-scale branch (`3×3`, `5×5`, `7×7` kernels), depthwise residual blocks (`DWResBlock`), and knowledge distillation (KD) from a structurally aligned MobileNetV2 teacher.
 
 Key revision-verified numbers on the cross-patient `CRC-VAL-HE-7K` external development/validation cohort (7,180 images, 50 patients):
 - **Canonical Seed-42 KD (`ckpt_epoch058_acc0.9946.pt`, 60-epoch cap):** **96.27%** FP32 accuracy (`0.9494` Macro-F1); **96.20%** ONNX static INT8 accuracy (`0.9490` Macro-F1), **0.60 MB** INT8 ONNX size, **12.04 ± 0.34 ms** FP32 / **5.45 ± 0.16 ms** INT8 single-threaded CPU latency (**81.80 MiB** INT8 peak RSS on x86_64 CPU).
-- **Controlled 3-Seed KD Mean (Strict 60-Epoch Protocol, Seeds 42, 43, 44):** **95.73% ± 0.61%** unmasked (`96.27%`, `95.07%`, `95.85%`; Macro-F1 `0.9437 ± 0.0084`, Masked `0.85`: `95.73% ± 0.28%`), versus **95.71% ± 0.44%** for Width-Only CNN + KD (`0.481M` params), **95.66% ± 0.08%** for Baseline CNN + KD (`0.453M`), **95.26% ± 0.35%** for Coordinate Attention + KD (`0.488M`), and **95.19% ± 0.20%** for SEBlock + KD (`0.490M`). See [results/final60_ablation_summary.csv](results/final60_ablation_summary.csv).
+- **Controlled 3-Seed KD Mean (Strict 60-Epoch Protocol, Seeds 42, 43, 44):** **95.73% ± 0.61%** unmasked (`96.27%`, `95.07%`, `95.85%`; Macro-F1 `0.9437 ± 0.0085` (0.0084 CSV-rounded), Masked `0.85`: `95.73% ± 0.28%`), versus **95.71% ± 0.44%** for Width-Only CNN + KD (`0.481M` params), **95.66% ± 0.08%** for Baseline CNN + KD (`0.453M`), **95.26% ± 0.35%** for Coordinate Attention + KD (`0.488M`), and **95.19% ± 0.20%** for SEBlock + KD (`0.490M`). See [results/final60_ablation_summary.csv](results/final60_ablation_summary.csv).
 
 > [!NOTE]
 > `CRC-VAL-HE-7K` guided architectural ablations and model selection and is therefore reported as an **external development/validation cohort** rather than an untouched final test set.
@@ -19,21 +19,21 @@ Key revision-verified numbers on the cross-patient `CRC-VAL-HE-7K` external deve
 
 ## Architecture & Key Findings
 
-1. **Compact Parameter Budget (`0.482M` params, `0.726 GFLOPs`):**
+1. **Compact Parameter Budget (`0.482M` params, `0.7259 GMACs` (`1.4517 GFLOPs`, `1 MAC = 2 FLOPs`)):**
    - `LearnableStainNorm` (6 parameters): per-channel affine RGB color adaptation at the network input.
    - `MultiScaleBranch`: parallel depthwise-separable `3×3`, `5×5`, and `7×7` branches fused via `1×1` pointwise convolution (`ReLU6`).
    - `DWResBlock × 3`: depthwise-separable residual blocks (`128 → 256` channels) without attention modules (SE and Coordinate Attention ablations did not improve OOD accuracy over the attention-free design).
 2. **Controlled Multi-Seed KD Ablation (`60` Epochs, Seeds `42, 43, 44`):**
-   - Under an identical `60`-epoch MobileNetV2 distillation protocol (`results/final60_ablation_summary.csv` & `results/final60_statistical_comparisons.csv`), **knowledge distillation is the primary driver of the OOD gain**: `MedLite-CRC + KD` (`95.73% ± 0.61%`), parameter-matched `Width-Only CNN + KD` (`0.481M`, `95.71% ± 0.44%`), and `Baseline CNN + KD` (`0.453M`, `95.66% ± 0.08%`) achieve statistically indistinguishable 3-seed means ($p > 0.87$ paired $t$-test; pooled McNemar $p > 0.55$). Both attention variants (`Coordinate Attention + KD`: `95.26% ± 0.35%`; `SEBlock + KD`: `95.19% ± 0.20%`) score lower overall on `CRC-VAL-HE-7K` (pooled McNemar $p = 4.1\times 10^{-5}$ and $p = 2.6\times 10^{-6}$).
+   - Under an identical `60`-epoch MobileNetV2 distillation protocol (`results/final60_ablation_summary.csv` & `results/final60_statistical_comparisons.csv`), the three attention-free student families—`MedLite-CRC + KD` (`95.73% ± 0.61%`), parameter-matched `Width-Only CNN + KD` (`0.481M`, `95.71% ± 0.44%`), and `Baseline CNN + KD` (`0.453M`, `95.66% ± 0.08%`)—had similar observed three-seed mean accuracies. No statistically significant difference was detected in the exploratory paired comparisons (`p = 0.876` vs. `Baseline CNN + KD` and `p = 0.970` vs. `Width-Only CNN + KD`, paired `df = 2` $t$-test; exploratory pooled tile-level McNemar `p = 0.551` and `p = 0.858`); these results do not establish statistical equivalence, nor were matched `60`-epoch non-KD baselines trained to isolate distillation causally. Both attention variants (`Coordinate Attention + KD`: `95.26% ± 0.35%`; `SEBlock + KD`: `95.19% ± 0.20%`) scored lower overall on `CRC-VAL-HE-7K` (exploratory pooled tile-level McNemar $p = 4.1\times 10^{-5}$ and $p = 2.8\times 10^{-6}$; seed-level paired $t$-test $p = 0.322$ and $p = 0.358$, non-significant).
 3. **Footprint vs. Latency Trade-off (`x86_64` CPU ONNX Runtime 1.32.0):**
-   - Because the `112×112` multi-scale branch requires `0.726 GFLOPs`, **MedLite-CRC is not the fastest model** on single-threaded CPU inference (`MobileNetV3-Small`, `ShuffleNetV2`, and `MobileNetV2` have lower single-thread ONNX Runtime latency and slightly lower INT8 RSS). Instead, MedLite-CRC achieves the **smallest INT8 disk footprint (0.60 MB)**, **lowest parameter count (0.482M)**, and **highest FP32 (96.27%) and INT8 (96.20%) accuracy** among all six evaluated models, with **81.80 MiB** single-thread INT8 peak RSS (`results/onnx_cpu_peak_memory.csv`).
+   - Because the `112×112` multi-scale branch requires `0.7259 GMACs` (`1.4517 GFLOPs`, `1 MAC = 2 FLOPs`), **MedLite-CRC is not the fastest model** on single-threaded CPU inference (`MobileNetV3-Small`, `ShuffleNetV2`, `MobileNetV2`, and `Baseline CNN + KD` have lower single-thread ONNX Runtime latency and lower INT8 RSS). Relative to the five historical CNN baselines, MedLite-CRC achieves the smallest INT8 disk footprint (**0.60 MB**) and parameter count (**0.482M**), and the highest seed-42 FP32 (**96.27%**) and INT8 (**96.20%**) accuracy across all eight ONNX-exported models (`81.80 MiB` INT8 peak RSS), whereas `Baseline CNN + KD` (`0.453M`, `0.55 MB` INT8 ONNX, `76.59 MiB` RSS) achieves `95.85%` INT8 accuracy at `2.72 ms` (`2.67 ms` isolated; `results/onnx_cpu_peak_memory.csv`).
 
 ---
 
 ## Matched-Runtime ONNX Benchmark (FP32 & Static INT8)
 
 **Benchmark Environment & Methodology:**
-Exported all 6 models to ONNX (`opset 18`, `dynamo=True`) and quantized using **ONNX Runtime 1.32.0** static QDQ INT8 (`QInt8` weights, `QUInt8` activations), calibrated on **500 `NCT-CRC-HE-100K` training patches** (seed `42`, unmasked). Latency was measured on an **AMD Ryzen 7 7840HS** CPU (`CPUExecutionProvider`, `intra_op_num_threads=1`, `inter_op_num_threads=1`, `ORT_SEQUENTIAL`, batch size `1`, `50` warmup + `500` timed runs). Accuracy was evaluated on all 7,180 unmasked `CRC-VAL-HE-7K` images. See [results/onnx_benchmark.csv](results/onnx_benchmark.csv).
+Exported all 8 models to ONNX (`MedLite-CRC`, `Baseline CNN + KD`, `Width-Only CNN + KD`, plus the 5 historical baselines) (`opset 18`, `dynamo=True`) and quantized using **ONNX Runtime 1.32.0** static QDQ INT8 (`QInt8` weights, `QUInt8` activations), calibrated on **500 `NCT-CRC-HE-100K` training patches** (seed `42`, unmasked). Latency was measured on an **AMD Ryzen 7 7840HS** CPU (`CPUExecutionProvider`, `intra_op_num_threads=1`, `inter_op_num_threads=1`, `ORT_SEQUENTIAL`, batch size `1`, `50` warmup + `500` timed runs). Accuracy was evaluated on all 7,180 unmasked `CRC-VAL-HE-7K` images. See [results/onnx_benchmark.csv](results/onnx_benchmark.csv).
 
 | Model | Params (M) | FP32 Acc (7K) | FP32 Latency (ms) | FP32 ONNX Disk* | INT8 Acc (7K) | INT8 Macro-F1 | INT8 Latency (ms) | INT8 ONNX (MB) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -42,6 +42,8 @@ Exported all 6 models to ONNX (`opset 18`, `dynamo=True`) and quantized using **
 | **MobileNetV2** | 2.235 | 94.81% | 5.43 ± 0.08 | 0.28 + 8.50 MB | 94.90% | 0.9299 | 2.43 ± 0.05 | 2.41 |
 | **EfficientNet-B0** | 4.019 | 94.81% | 9.65 ± 0.34 | 0.69 + 16.00 MB | 94.65% | 0.9276 | 7.66 ± 0.26 | 4.70 |
 | **ResNet-50** | 23.526 | 94.33% | 58.13 ± 1.17 | 0.25 + 90.00 MB | 94.62% | 0.9171 | 16.96 ± 0.52 | 22.71 |
+| **Baseline CNN + KD (Seed 42)** | **0.453** | 95.63% | 5.58 ± 0.15 | 0.12 + 1.72 MB | 95.85% | 0.9465 | 2.72 ± 0.07 | **0.55** |
+| **Width-Only CNN + KD (Seed 42)** | 0.481 | 95.19% | 7.97 ± 0.29 | 0.12 + 1.82 MB | 95.36% | 0.9402 | 4.70 ± 0.24 | 0.58 |
 | **MobileNetV3-Small** | 1.530 | 94.03% | **1.27 ± 0.07** | 0.33 + 5.90 MB | 92.92% | 0.9125 | **1.48 ± 0.10** | 1.84 |
 
 *\*`torch.onnx.export(..., dynamo=True)` stores FP32 graph metadata (`.onnx`) alongside external weights (`.onnx.data`), whereas static QDQ INT8 embeds weights directly into a single `.onnx` file.*
@@ -66,7 +68,7 @@ All five families trained from scratch for `60` epochs with `AdamW` (`lr=0.001`)
 
 | Model Family | Params (M) | Seed 42 / 43 / 44 Acc | Unmasked Acc Mean ± SD | Unmasked Macro-F1 | Unmasked Wtd-F1 | Masked `0.85` Acc Mean ± SD |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MedLite-CRC + KD** | `0.482` | `96.27%` / `95.07%` / `95.85%` | **`95.73% ± 0.61%`** | **`0.9437 ± 0.0084`** | **`0.9574 ± 0.0062`** | `95.73% ± 0.28%` |
+| **MedLite-CRC + KD** | `0.482` | `96.27%` / `95.07%` / `95.85%` | **`95.73% ± 0.61%`** | **`0.9437 ± 0.0085` (0.0084 CSV-rounded)** | **`0.9574 ± 0.0062`** | `95.73% ± 0.28%` |
 | **Width-Only CNN + KD** (`bc=33`) | `0.481` | `95.21%` / `95.85%` / `96.06%` | `95.71% ± 0.44%` | `0.9431 ± 0.0054` | `0.9572 ± 0.0043` | `95.83% ± 0.32%` |
 | **Baseline CNN + KD** (`bc=32`) | `0.453` | `95.63%` / `95.75%` / `95.60%` | `95.66% ± 0.08%` | `0.9432 ± 0.0018` | `0.9567 ± 0.0009` | `95.69% ± 0.09%` |
 | **Coordinate Attention + KD** | `0.488` | `95.08%` / `95.03%` / `95.67%` | `95.26% ± 0.35%` | `0.9353 ± 0.0042` | `0.9528 ± 0.0034` | `95.19% ± 0.18%` |
@@ -82,10 +84,10 @@ Fine-tuned vs. trained from scratch under **slide- or case-grouped Train / Val /
 | :--- | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **CRC-5000** | 7 | Slide-grouped (`3,217 / 687 / 471`; 6/2/2 slides) | Scratch | 26 | 88.21% | 88.32% | 0.8895 | 0.8876 | — |
 | | | | **Pretrained** | 10 | 89.96% | **91.51%** | **0.9284** | **0.9177** | **+3.19 pp / +0.0389** |
-| **EBHI-SEG** | 6 | Case-prefix grouped (`1,530 / 347 / 351`; 296/27/31 cases) | Scratch | 23 | 46.40% | 47.29% | 0.4282 | 0.4876 | — |
-| | | | **Pretrained** | 36 | 64.27% | **79.49%** | **0.7549** | **0.8157** | **+32.20 pp / +0.3267** |
-| **CRC-HGD-v1** *(fixed)* | 5 | Case-ID grouped (`1,330 / 289 / 295`; 125/18/18 cases) | Scratch | — | — | 47.80% | 0.2334 | 0.4379 | — |
-| | | | **Pretrained** | — | — | **54.92%** | **0.3071** | **0.5388** | **+7.12 pp / +0.0737** |
+| **EBHI-SEG** | 6 | Case-prefix grouped (`1,530 / 347 / 351`; 296/27/31 cases) | Scratch | 23 | 46.40% | 47.58% FP32 (47.29% AMP) | 0.4319 / 0.4282 | 0.4876 | — |
+| | | | **Pretrained** | 36 | 64.27% | **79.49%** | **0.7549** | **0.8157** | **+31.91 pp** (cluster CI [+22.71, +41.04], $p=0.0001$) |
+| **CRC-HGD-v1** *(fixed)* | 5 | Case-ID grouped (`1,330 / 289 / 295`; 125/18/18 cases) | Scratch | 27 | — | 47.80% | 0.2334 | 0.4379 | — |
+| | | | **Pretrained** | 21 | — | **54.92%** | **0.3071** | **0.5388** | **+7.12 pp** (cluster CI [$-$3.09, +17.30], $p=0.0844$ ns) |
 
 ---
 
@@ -94,7 +96,7 @@ Fine-tuned vs. trained from scratch under **slide- or case-grouped Train / Val /
 Fixed-architecture runs (`15` epochs; checkpoint selected by internal 20% validation split of each training folder, then evaluated on the cohort holdout):
 - **STARC-9 (54,000-tile official val split, trained on 63,000 sampled tiles):** MedLite-CRC (Standard) **99.79%**, MedLite-CRC (KD) **99.75%**, EfficientNet-B0 **99.68%**, ShuffleNetV2 **99.68%**, MobileNetV2 **99.63%**, ResNet-50 **99.60%**.
 - **CRC-5000 (legacy 80/20 image-level 7-class split):** MedLite-CRC (KD) **93.94%**, MedLite-CRC (Standard) **92.00%**, EfficientNet-B0 **92.00%**, ResNet-50 **89.43%**, MobileNetV2 **89.00%**, ShuffleNetV2 **87.14%** (see grouped slide-disjoint split above for the leak-free comparison).
-- **Kather MSI/MSS (official patient-disjoint split, patch probabilities aggregated to patient level):** Pretrained **81.65%** vs. Scratch **63.88%**.
+- **Kather MSI/MSS (official patient-disjoint split, $k=109$ test patients):** Pretrained **81.65%** (89/109) vs. Scratch **66.06%** (72/109; paired $p=0.00151$; patch-level Scratch 63.88% AMP / 63.85% FP32).
 
 ---
 
@@ -102,7 +104,7 @@ Fixed-architecture runs (`15` epochs; checkpoint selected by internal 20% valida
 
 1. **Development vs. Final External Test Set:** `CRC-VAL-HE-7K` was used during architectural ablation and model selection, so it functions as an external development/validation cohort rather than a completely untouched final test cohort.
 2. **Absence of Patient IDs in NCT-100K & CRC-VAL-HE-7K:** Public Zenodo record `1214456` strips patient/slide identifiers into randomized hashes (`ADI-TCGA-XXXXXXXX.tif`). Consequently, internal `NCT-100K` splits are patch-level and patient-clustered confidence intervals cannot be computed on `CRC-VAL-HE-7K`.
-3. **Single-Seed Reference Baselines:** The non-KD CNN baselines (`MobileNetV2`, `ShuffleNetV2`, `EfficientNet-B0`, `ResNet-50`, `MobileNetV3-Small`) are single-seed (`42`) runs. All five controlled KD ablation families (`MedLite-CRC`, `Width-Only CNN`, `Baseline CNN`, `Coordinate Attention`, `SEBlock`) have complete matched `60`-epoch 3-seed coverage (`42, 43, 44`).
+3. **Matched Three-Seed vs. Historical Single-Seed Baselines & Exploratory 2x2:** `ShuffleNetV2 + KD` completed matched 60-epoch 3-seed coverage (`94.49% ± 0.12%`; `Plain CNN + KD` exceeds it by `+1.17 pp, p=0.0092`, `MedLite-CRC + KD` by `+1.23 pp, p=0.0616` ns), while `MobileNetV2`, `EfficientNet-B0`, `ResNet-50`, and `MobileNetV3-Small` remain historical single-checkpoint 200-epoch non-KD runs. Exploratory seed-42 2x2 cells tested `StainNorm`-only (`95.40%`) and `MultiScale`-only (`96.11%`).
 4. **Hardware Scope:** CPU latency and peak RSS (`81.80 MiB` INT8) were measured on an x86-64 laptop processor (AMD Ryzen 7 7840HS); direct execution on ARM/embedded edge boards (e.g., Raspberry Pi or Jetson) was not performed.
 5. **Grouped-Split Class Coverage Constraints:** In `CRC-5000`, `BACK` patches exist only in two slides (`CRC-Prim-HE-06`, `CRC-Prim-HE-10`), so the `Val` slide split omits `BACK` while `Train` and `Test` retain all 7 classes. In `CRC-HGD-v1`, `Normal_Colon` contains only 2 case IDs (`01_Normal`, `02_Normal`), which are placed in `Train` and `Test`, leaving `Val` with 4 classes.
 6. **Implementation Notes:** `train.py` triggers early stopping on validation accuracy (`val_acc`), and all `models/medlite_crc.py` blocks use `nn.ReLU6(inplace=True)` / `F.relu6` (including the `base_channels=48` wide variant).
@@ -123,16 +125,18 @@ python scripts/download_data.py
 
 Run the interactive replication console or non-interactive suite:
 ```bash
-bash scripts/replicate_all.sh       # Interactive menu (tasks 1-18)
-bash scripts/replicate_all.sh all   # Run all evaluation & benchmark tasks (1, 3-11, 14, 18)
+bash scripts/replicate_all.sh       # Interactive menu (tasks 1-20)
+bash scripts/replicate_all.sh all   # Run all evaluation & benchmark tasks (1, 3-11, 14, 18-20)
 ```
 
 Direct commands for the revision experiments:
 - **Recompute 60-Epoch 3-Seed Tables & Statistical Tests (CPU, zero GPU/dataset needed):** `python scripts/recompute_final60_stats.py --from-paired`
+- **Verify Exploratory 2×2 Component Ablation & 3-Seed `ShuffleNetV2 + KD` Contrasts (CPU, zero GPU/dataset needed):** `python scripts/recompute_round2_comparisons.py`
+- **Verify Paired Case-Clustered Transfer CIs & Kather Patient-Level Results (CPU, zero GPU/dataset needed):** `python scripts/recompute_cluster_bootstrap.py`
 - **Verify Frozen Final-60 `CRC-5000` & `STARC-9` External Metrics from Raw Predictions (CPU, zero GPU/dataset needed):** `python results/revision_eval_30min/verify_from_raw_predictions.py` (`CRC-5000`: `72.06% ± 0.96%`, `STARC-9` aligned 8-class: `57.00% ± 1.55%`)
 - **Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44):** `python scripts/run_medlite_final60.py`
-- **Controlled KD Ablations (SEBlock, CoordAttn, Width-Only; Seeds 42–44):** `python scripts/run_controlled_kd.py --configs configs/kd_seblock_seed*.yaml configs/kd_coord_seed*.yaml configs/kd_width_only_seed*.yaml`
-- **ONNX Runtime FP32 & Static INT8 Benchmark:** `python scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml`
+- **Controlled KD Ablations & Matched `ShuffleNetV2 + KD` (`Seeds 42–44` / Exploratory `Cells B–C` Seed 42):** `python scripts/run_controlled_kd.py --configs configs/kd_seblock_seed*.yaml configs/kd_coord_seed*.yaml configs/kd_width_only_seed*.yaml configs/kd_shufflenetv2_seed*.yaml configs/kd_cellB_stainnorm_seed42.yaml configs/kd_cellC_multiscale_seed42.yaml`
+- **ONNX Runtime FP32 & Static INT8 Benchmark (8 Models):** `python scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml --save_csv`
 - **Masking Sensitivity Sweep:** `python scripts/evaluate_masking_sweep.py --config configs/masking_eval.yaml`
 - **Grouped-Split Transfer Retraining (fixed HGD):** `python scripts/train_grouped_transfer.py --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd_fixed.yaml`
 - **STARC-9 Deduplication Sensitivity:** `python scripts/eval_frozen_external.py --dataset starc9 --duplicate-pairs results/starc9_duplicate_pairs.csv --starc9-predictions results/starc9_per_image_predictions.csv.gz --dedup-output results/frozen_starc9_dedup_sensitivity.json`
@@ -164,7 +168,16 @@ CRC_Classification/
 │   ├── onnx_benchmark.csv
 │   ├── onnx_cpu_peak_memory.csv
 │   ├── masking_sensitivity.csv
+│   ├── component_ablation_results.csv
+│   ├── component_ablation_stats.json
+│   ├── matched_baseline_results.csv
+│   ├── matched_baseline_stats.json
 │   ├── grouped_transfer_results.csv
+│   ├── paired_cluster_statistics.csv
+│   ├── paired_cluster_statistics.json
+│   ├── kather_patient_predictions.csv
+│   ├── kather_reconciliation.json
+│   ├── grouped_predictions/    # Per-image grouped test predictions (EBHI-SEG, CRC-HGD-v1, CRC-5000)
 │   ├── frozen_starc9_dedup_sensitivity.json
 │   ├── starc9_duplicate_pairs.csv
 │   └── revision_eval_30min/    # Frozen final-60 CRC-5000 & STARC-9 raw predictions & CPU verifier
