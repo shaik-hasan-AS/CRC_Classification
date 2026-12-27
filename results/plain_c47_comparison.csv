@@ -1,0 +1,6 @@
+model_family,seed,params,gmacs,gflops_2x,crc_val_unmasked_acc_pct,crc_val_unmasked_macro_f1,crc_val_masked085_acc_pct,crc_val_masked085_macro_f1,tsr_aligned8_acc_pct,tsr_aligned8_macro_f1,tsr_aligned8_auroc,tsr_9class_acc_pct,tsr_9class_macro_f1,ort_fp32_acc_pct,ort_fp32_latency_ms,ort_int8_acc_pct,ort_int8_macro_f1,ort_int8_latency_ms,ort_int8_size_mib
+MedLite-CRC + KD,42,482095,0.725865,1.451730,96.2674,0.94942,95.9471,0.9477,72.135,0.68775,0.96403,75.1867,0.72197,96.2674,12.42,96.1978,0.94903,5.70,0.604
+Plain CNN C=32 + KD,42,452585,0.349344,0.698689,95.6267,0.94365,95.7939,0.9473,72.080,0.68213,0.97246,75.0933,0.71658,95.6267,5.46,95.8496,0.94649,2.73,0.549
+Width-Only C=33 + KD,42,480588,0.369784,0.739569,95.2089,0.93750,95.4596,0.9427,71.945,0.68558,0.96735,74.9422,0.71928,95.1900,7.97,95.3600,0.94020,4.70,0.580
+Plain CNN C=47 + KD (compute-matched control),42,960830,0.716545,1.433091,95.7660,0.94515,96.1699,0.9505,76.180,0.73867,0.97691,78.6889,0.76635,95.7660,13.33,95.9610,0.94641,7.77,1.040
+ShuffleNetV2 + KD,42,1262829,0.151694,0.303388,NA,NA,NA,NA,76.790,0.75405,0.97046,78.8267,0.77564,NA,NA,NA,NA,NA,NA

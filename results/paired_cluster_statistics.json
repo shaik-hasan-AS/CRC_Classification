@@ -50,7 +50,7 @@
     "cohort": "EBHI-SEG",
     "ckpt_scratch": "outputs/checkpoints_grouped/EBHI-SEG_scratch/ckpt_epoch022_acc0.4640.pt",
     "ckpt_pretrained": "outputs/checkpoints_grouped/EBHI-SEG_pretrained/ckpt_epoch035_acc0.6427.pt",
-    "prediction_csv": "MedLite_CRC_Round2_Revision/07_statistical_analysis/UPDATED_GROUPED_PREDICTIONS/ebhi_seg_test_predictions.csv"
+    "prediction_csv": "results/grouped_predictions/ebhi_seg_test_predictions.csv"
   },
   {
     "n_images": 471,
@@ -86,7 +86,7 @@
     "cohort": "CRC-5000",
     "ckpt_scratch": "outputs/checkpoints_grouped/CRC-5000_scratch/ckpt_epoch025_acc0.8821.pt",
     "ckpt_pretrained": "outputs/checkpoints_grouped/CRC-5000_pretrained/ckpt_epoch009_acc0.8996.pt",
-    "prediction_csv": "MedLite_CRC_Round2_Revision/07_statistical_analysis/UPDATED_GROUPED_PREDICTIONS/crc_5000_test_predictions.csv"
+    "prediction_csv": "results/grouped_predictions/crc_5000_test_predictions.csv"
   },
   {
     "n_images": 295,
@@ -139,6 +139,6 @@
     "cohort": "CRC-HGD-v1 (fixed)",
     "ckpt_scratch": "outputs/checkpoints_grouped_hgd_fixed/CRC-HGD-v1_scratch/ckpt_epoch026_acc0.5675.pt",
     "ckpt_pretrained": "outputs/checkpoints_grouped_hgd_fixed/CRC-HGD-v1_pretrained/ckpt_epoch020_acc0.6955.pt",
-    "prediction_csv": "MedLite_CRC_Round2_Revision/07_statistical_analysis/UPDATED_GROUPED_PREDICTIONS/crc_hgd_v1_test_predictions.csv"
+    "prediction_csv": "results/grouped_predictions/crc_hgd_v1_test_predictions.csv"
   }
 ]

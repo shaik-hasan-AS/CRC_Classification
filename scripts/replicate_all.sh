@@ -96,7 +96,8 @@ show_menu() {
     echo -e "  ${BOLD}18${RESET}) [Eval]  Verify Frozen Final-60 CRC-5000 & STARC-9 Metrics (CPU)"
     echo -e "  ${BOLD}19${RESET}) [Stat]  Verify Paired Cluster Bootstrap & Kather Patient Results (CPU)"
     echo -e "  ${BOLD}20${RESET}) [Stat]  Verify Round 2 2x2 Ablation & 3-Seed ShuffleNetV2 Contrasts (CPU)"
-    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11, 14, 18-20)"
+    echo -e "  ${BOLD}21${RESET}) [Stat]  Verify Round 2 ONNX INT8, TSR-CRC, Kather 15ep & C=47 Tables (CPU)"
+    echo -e "  ${BOLD}all${RESET})       Run all evaluation & analytical benchmarks (1, 3-11, 14, 18-21)"
     echo -e "  ${BOLD}0${RESET})         Exit Console\n"
 }
 
@@ -105,7 +106,7 @@ if [ $# -ge 1 ] && [ -n "${1:-}" ]; then
     NON_INTERACTIVE=true
 else
     show_menu
-    read -r -p "Select a task to run (1-20, all, or 0): " choice
+    read -r -p "Select a task to run (1-21, all, or 0): " choice
     NON_INTERACTIVE=false
 fi
 
@@ -279,9 +280,17 @@ run_task() {
             require_py_module scipy
             "$PYTHON" scripts/recompute_round2_comparisons.py
             ;;
+        21)
+            echo -e "\n${BOLD}${BLUE}--- [21] Round 2 ONNX INT8, TSR-CRC, Kather 15ep & C=47 Tables Verification (CPU) ---${RESET}"
+            require_file "scripts/recompute_final_round2_tables.py"
+            require_py_module pandas
+            require_py_module scipy
+            require_py_module sklearn
+            "$PYTHON" scripts/recompute_final_round2_tables.py
+            ;;
         a|all)
             echo -e "\n${BOLD}${MAGENTA}======================================================================${RESET}"
-            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11, 14, 18-20)  ${RESET}"
+            echo -e "${BOLD}${MAGENTA}  Running All Evaluation & Analytical Benchmarks (Tasks 1, 3-11, 14, 18-21)  ${RESET}"
             echo -e "${BOLD}${MAGENTA}======================================================================${RESET}"
             run_task 1
             run_task 3
@@ -297,6 +306,7 @@ run_task() {
             run_task 18
             run_task 19
             run_task 20
+            run_task 21
             local kd_base_ckpt="outputs/checkpoints_kd_baseline_seed42/ckpt_epoch056_acc0.9935.pt"
             if [ -f "$kd_base_ckpt" ]; then
                 echo -e "\n${BOLD}${BLUE}--- [Extra] Distilled Baseline CNN (Seed 42) Evaluation ---${RESET}"

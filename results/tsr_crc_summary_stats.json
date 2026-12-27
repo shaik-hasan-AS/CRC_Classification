@@ -1,0 +1,587 @@
+{
+  "environment": {
+    "python": "3.14.4",
+    "torch": "2.12.0+cu130",
+    "cuda_visible_devices": "",
+    "torch_cuda_is_available": false,
+    "elapsed_seconds": 2306.26
+  },
+  "family_summaries": {
+    "Primary Aligned-8": {
+      "Coordinate Attention + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          76.065,
+          78.1,
+          80.915
+        ],
+        "acc_mean": 78.36,
+        "acc_sd": 2.4354311733243503,
+        "bal_acc_mean": 78.36,
+        "bal_acc_sd": 2.4354311733243503,
+        "macro_f1_vals": [
+          0.72743,
+          0.75954,
+          0.79406
+        ],
+        "macro_f1_mean": 0.7603433333333333,
+        "macro_f1_sd": 0.033322263328491544,
+        "auroc_mean": 0.9788766666666667,
+        "auroc_sd": 0.002190304392848952
+      },
+      "MedLite-CRC + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          72.135,
+          76.055,
+          77.345
+        ],
+        "acc_mean": 75.17833333333333,
+        "acc_sd": 2.713380425471762,
+        "bal_acc_mean": 75.17833333333333,
+        "bal_acc_sd": 2.713380425471762,
+        "macro_f1_vals": [
+          0.68775,
+          0.71982,
+          0.74157
+        ],
+        "macro_f1_mean": 0.71638,
+        "macro_f1_sd": 0.027074403040510415,
+        "auroc_mean": 0.9728133333333333,
+        "auroc_sd": 0.007626810167647596
+      },
+      "Plain CNN + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          72.08,
+          73.5,
+          76.41
+        ],
+        "acc_mean": 73.99666666666666,
+        "acc_sd": 2.2073136010393557,
+        "bal_acc_mean": 73.99666666666666,
+        "bal_acc_sd": 2.2073136010393557,
+        "macro_f1_vals": [
+          0.68213,
+          0.69427,
+          0.73633
+        ],
+        "macro_f1_mean": 0.7042433333333333,
+        "macro_f1_sd": 0.028443110472192272,
+        "auroc_mean": 0.9718999999999999,
+        "auroc_sd": 0.0034443141552419096
+      },
+      "SEBlock + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          75.675,
+          79.335,
+          81.535
+        ],
+        "acc_mean": 78.84833333333333,
+        "acc_sd": 2.960157653459243,
+        "bal_acc_mean": 78.84833333333333,
+        "bal_acc_sd": 2.960157653459243,
+        "macro_f1_vals": [
+          0.71648,
+          0.77577,
+          0.80298
+        ],
+        "macro_f1_mean": 0.7650766666666667,
+        "macro_f1_sd": 0.044230340642293656,
+        "auroc_mean": 0.9766466666666668,
+        "auroc_sd": 0.002520105817884063
+      },
+      "ShuffleNetV2 + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          76.79,
+          79.495,
+          76.89
+        ],
+        "acc_mean": 77.72500000000001,
+        "acc_sd": 1.5336802143862982,
+        "bal_acc_mean": 77.72500000000001,
+        "bal_acc_sd": 1.5336802143862982,
+        "macro_f1_vals": [
+          0.75405,
+          0.7855,
+          0.74778
+        ],
+        "macro_f1_mean": 0.7624433333333333,
+        "macro_f1_sd": 0.020212264428641658,
+        "auroc_mean": 0.9694233333333333,
+        "auroc_sd": 0.0008989067434018403
+      },
+      "Width-Only CNN + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          71.945,
+          72.985,
+          75.27
+        ],
+        "acc_mean": 73.39999999999999,
+        "acc_sd": 1.7009041713159512,
+        "bal_acc_mean": 73.39999999999999,
+        "bal_acc_sd": 1.7009041713159512,
+        "macro_f1_vals": [
+          0.68558,
+          0.71104,
+          0.72176
+        ],
+        "macro_f1_mean": 0.7061266666666667,
+        "macro_f1_sd": 0.01858369536269182,
+        "auroc_mean": 0.9671633333333333,
+        "auroc_sd": 0.0013000897404923165
+      }
+    },
+    "Sensitivity 9-Class (BAC->BACK)": {
+      "Coordinate Attention + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          78.6489,
+          80.4178,
+          82.8844
+        ],
+        "acc_mean": 80.65036666666667,
+        "acc_sd": 2.1273059261265965,
+        "bal_acc_mean": 80.65036666666667,
+        "bal_acc_sd": 2.1273059261265965,
+        "macro_f1_vals": [
+          0.75697,
+          0.78514,
+          0.81544
+        ],
+        "macro_f1_mean": 0.78585,
+        "macro_f1_sd": 0.02924146542155507,
+        "auroc_mean": 0.9823233333333334,
+        "auroc_sd": 0.0018943160595141855
+      },
+      "MedLite-CRC + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          75.1867,
+          78.6578,
+          79.7511
+        ],
+        "acc_mean": 77.8652,
+        "acc_sd": 2.383190699461539,
+        "bal_acc_mean": 77.8652,
+        "bal_acc_sd": 2.383190699461539,
+        "macro_f1_vals": [
+          0.72197,
+          0.75039,
+          0.76919
+        ],
+        "macro_f1_mean": 0.7471833333333334,
+        "macro_f1_sd": 0.023772760322127807,
+        "auroc_mean": 0.9779166666666667,
+        "auroc_sd": 0.006264737291645409
+      },
+      "Plain CNN + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          75.0933,
+          76.2444,
+          78.9467
+        ],
+        "acc_mean": 76.76146666666666,
+        "acc_sd": 1.9780524116750169,
+        "bal_acc_mean": 76.76146666666666,
+        "bal_acc_sd": 1.9780524116750169,
+        "macro_f1_vals": [
+          0.71658,
+          0.72618,
+          0.76475
+        ],
+        "macro_f1_mean": 0.7358366666666667,
+        "macro_f1_sd": 0.025495600274034226,
+        "auroc_mean": 0.97741,
+        "auroc_sd": 0.0027584234627772383
+      },
+      "SEBlock + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          78.2489,
+          81.4933,
+          83.4978
+        ],
+        "acc_mean": 81.08,
+        "acc_sd": 2.6487450745588896,
+        "bal_acc_mean": 81.08,
+        "bal_acc_sd": 2.6487450745588896,
+        "macro_f1_vals": [
+          0.7467,
+          0.79933,
+          0.82396
+        ],
+        "macro_f1_mean": 0.7899966666666667,
+        "macro_f1_sd": 0.039466571086595965,
+        "auroc_mean": 0.9803166666666666,
+        "auroc_sd": 0.0021900076103368313
+      },
+      "ShuffleNetV2 + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          78.8267,
+          81.4533,
+          78.6622
+        ],
+        "acc_mean": 79.6474,
+        "acc_sd": 1.5661165888911326,
+        "bal_acc_mean": 79.6474,
+        "bal_acc_sd": 1.5661165888911326,
+        "macro_f1_vals": [
+          0.77564,
+          0.80601,
+          0.76753
+        ],
+        "macro_f1_mean": 0.78306,
+        "macro_f1_sd": 0.020284720850926183,
+        "auroc_mean": 0.97444,
+        "auroc_sd": 0.0013252546925025524
+      },
+      "Width-Only CNN + KD": {
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "acc_vals": [
+          74.9422,
+          75.7422,
+          77.8711
+        ],
+        "acc_mean": 76.18516666666666,
+        "acc_sd": 1.5138620820052706,
+        "bal_acc_mean": 76.18516666666666,
+        "bal_acc_sd": 1.5138620820052706,
+        "macro_f1_vals": [
+          0.71928,
+          0.74067,
+          0.7512
+        ],
+        "macro_f1_mean": 0.73705,
+        "macro_f1_sd": 0.016264990009219167,
+        "auroc_mean": 0.9731399999999999,
+        "auroc_sd": 0.0012929037087115315
+      }
+    }
+  },
+  "paired_aligned8_stats": {
+    "MedLite-CRC + KD vs Plain CNN + KD": {
+      "per_seed_acc_diff_pp": [
+        0.05500000000000682,
+        2.555000000000007,
+        0.9350000000000023
+      ],
+      "mean_acc_diff_pp": 1.181666666666672,
+      "sd_acc_diff_pp": 1.2681219710001614,
+      "paired_t_acc_p": 0.24788367267194447,
+      "per_seed_mf1_diff": [
+        0.005619999999999958,
+        0.02554999999999996,
+        0.005239999999999911
+      ],
+      "mean_mf1_diff": 0.01213666666666661,
+      "paired_t_mf1_p": 0.21210655983722518,
+      "per_seed_image_mcnemar_and_boot95": {
+        "42": {
+          "a_only_ok": 1145,
+          "b_only_ok": 1134,
+          "mcnemar_exact_p": 0.8340848119471257,
+          "img_boot95_ci_low": -0.4099999964237213,
+          "img_boot95_ci_high": 0.5351250261068338
+        },
+        "43": {
+          "a_only_ok": 1010,
+          "b_only_ok": 499,
+          "mcnemar_exact_p": 4.0299016348904655e-40,
+          "img_boot95_ci_low": 2.189875054359436,
+          "img_boot95_ci_high": 2.920125073194503
+        },
+        "44": {
+          "a_only_ok": 853,
+          "b_only_ok": 666,
+          "mcnemar_exact_p": 1.7695785057543468e-06,
+          "img_boot95_ci_low": 0.5550000071525574,
+          "img_boot95_ci_high": 1.3200000524520874
+        }
+      },
+      "pooled_3seed_mcnemar": {
+        "a_only_ok": 3008,
+        "b_only_ok": 2299,
+        "p_exact": 2.1792372745380827e-22
+      }
+    },
+    "MedLite-CRC + KD vs ShuffleNetV2 + KD": {
+      "per_seed_acc_diff_pp": [
+        -4.655000000000001,
+        -3.4399999999999977,
+        0.4549999999999983
+      ],
+      "mean_acc_diff_pp": -2.546666666666667,
+      "sd_acc_diff_pp": 2.66956144962676,
+      "paired_t_acc_p": 0.24027641394271348,
+      "per_seed_mf1_diff": [
+        -0.06630000000000003,
+        -0.06567999999999996,
+        -0.006210000000000049
+      ],
+      "mean_mf1_diff": -0.046063333333333345,
+      "paired_t_mf1_p": 0.14698098859076184,
+      "per_seed_image_mcnemar_and_boot95": {
+        "42": {
+          "a_only_ok": 1171,
+          "b_only_ok": 2102,
+          "mcnemar_exact_p": 3.230856820719236e-60,
+          "img_boot95_ci_low": -5.190000057220459,
+          "img_boot95_ci_high": -4.099874901771546
+        },
+        "43": {
+          "a_only_ok": 1093,
+          "b_only_ok": 1781,
+          "mcnemar_exact_p": 6.082406192579217e-38,
+          "img_boot95_ci_low": -3.9700000286102295,
+          "img_boot95_ci_high": -2.9000000953674316
+        },
+        "44": {
+          "a_only_ok": 1291,
+          "b_only_ok": 1200,
+          "mcnemar_exact_p": 0.07132782687625643,
+          "img_boot95_ci_low": -0.05000000074505806,
+          "img_boot95_ci_high": 0.925125011801719
+        }
+      },
+      "pooled_3seed_mcnemar": {
+        "a_only_ok": 3555,
+        "b_only_ok": 5083,
+        "p_exact": 5.743059153335696e-61
+      }
+    },
+    "Plain CNN + KD vs ShuffleNetV2 + KD": {
+      "per_seed_acc_diff_pp": [
+        -4.710000000000008,
+        -5.9950000000000045,
+        -0.480000000000004
+      ],
+      "mean_acc_diff_pp": -3.728333333333339,
+      "sd_acc_diff_pp": 2.885577642922356,
+      "paired_t_acc_p": 0.15464701226703487,
+      "per_seed_mf1_diff": [
+        -0.07191999999999998,
+        -0.09122999999999992,
+        -0.01144999999999996
+      ],
+      "mean_mf1_diff": -0.05819999999999995,
+      "paired_t_mf1_p": 0.13644217653970245,
+      "per_seed_image_mcnemar_and_boot95": {
+        "42": {
+          "a_only_ok": 950,
+          "b_only_ok": 1892,
+          "mcnemar_exact_p": 5.052379503449857e-71,
+          "img_boot95_ci_low": -5.2301250219345095,
+          "img_boot95_ci_high": -4.190000057220459
+        },
+        "43": {
+          "a_only_ok": 1026,
+          "b_only_ok": 2225,
+          "mcnemar_exact_p": 2.6226467312173e-100,
+          "img_boot95_ci_low": -6.53000020980835,
+          "img_boot95_ci_high": -5.449874818325044
+        },
+        "44": {
+          "a_only_ok": 1254,
+          "b_only_ok": 1350,
+          "mcnemar_exact_p": 0.06262864501229969,
+          "img_boot95_ci_low": -0.9900000095367432,
+          "img_boot95_ci_high": 0.015124999661929223
+        }
+      },
+      "pooled_3seed_mcnemar": {
+        "a_only_ok": 3230,
+        "b_only_ok": 5467,
+        "p_exact": 1.8868404529398826e-128
+      }
+    },
+    "MedLite-CRC + KD vs Width-Only CNN + KD": {
+      "per_seed_acc_diff_pp": [
+        0.19000000000001194,
+        3.0700000000000074,
+        2.075000000000003
+      ],
+      "mean_acc_diff_pp": 1.7783333333333406,
+      "sd_acc_diff_pp": 1.4627400087962743,
+      "paired_t_acc_p": 0.16984334240436635,
+      "per_seed_mf1_diff": [
+        0.0021700000000000053,
+        0.00878000000000001,
+        0.019809999999999994
+      ],
+      "mean_mf1_diff": 0.010253333333333337,
+      "paired_t_mf1_p": 0.18448935403381977,
+      "per_seed_image_mcnemar_and_boot95": {
+        "42": {
+          "a_only_ok": 981,
+          "b_only_ok": 943,
+          "mcnemar_exact_p": 0.39893945917647855,
+          "img_boot95_ci_low": -0.2401249948889017,
+          "img_boot95_ci_high": 0.600125023722648
+        },
+        "43": {
+          "a_only_ok": 1664,
+          "b_only_ok": 1050,
+          "mcnemar_exact_p": 3.176547432975552e-32,
+          "img_boot95_ci_low": 2.5848750352859495,
+          "img_boot95_ci_high": 3.5851250350475303
+        },
+        "44": {
+          "a_only_ok": 1023,
+          "b_only_ok": 608,
+          "mcnemar_exact_p": 6.552045971454412e-25,
+          "img_boot95_ci_low": 1.6897500544786452,
+          "img_boot95_ci_high": 2.4549999237060547
+        }
+      },
+      "pooled_3seed_mcnemar": {
+        "a_only_ok": 3668,
+        "b_only_ok": 2601,
+        "p_exact": 1.648647077553198e-41
+      }
+    },
+    "MedLite-CRC + KD vs Coordinate Attention + KD": {
+      "per_seed_acc_diff_pp": [
+        -3.9299999999999926,
+        -2.0449999999999875,
+        -3.5700000000000074
+      ],
+      "mean_acc_diff_pp": -3.1816666666666626,
+      "sd_acc_diff_pp": 1.0007039189157525,
+      "paired_t_acc_p": 0.03142843864670573,
+      "per_seed_mf1_diff": [
+        -0.03968000000000005,
+        -0.03971999999999998,
+        -0.05249000000000004
+      ],
+      "mean_mf1_diff": -0.043963333333333354,
+      "paired_t_mf1_p": 0.009273559365835994,
+      "per_seed_image_mcnemar_and_boot95": {
+        "42": {
+          "a_only_ok": 594,
+          "b_only_ok": 1380,
+          "mcnemar_exact_p": 9.03883313527102e-72,
+          "img_boot95_ci_low": -4.349999904632568,
+          "img_boot95_ci_high": -3.505000114440918
+        },
+        "43": {
+          "a_only_ok": 670,
+          "b_only_ok": 1079,
+          "mcnemar_exact_p": 1.120179447142682e-22,
+          "img_boot95_ci_low": -2.440000057220459,
+          "img_boot95_ci_high": -1.6399999856948853
+        },
+        "44": {
+          "a_only_ok": 598,
+          "b_only_ok": 1312,
+          "mcnemar_exact_p": 2.9392534391138703e-61,
+          "img_boot95_ci_low": -3.9902500092983244,
+          "img_boot95_ci_high": -3.1449999809265137
+        }
+      },
+      "pooled_3seed_mcnemar": {
+        "a_only_ok": 1862,
+        "b_only_ok": 3771,
+        "p_exact": 2.2110031875893682e-145
+      }
+    },
+    "MedLite-CRC + KD vs SEBlock + KD": {
+      "per_seed_acc_diff_pp": [
+        -3.539999999999992,
+        -3.279999999999987,
+        -4.189999999999998
+      ],
+      "mean_acc_diff_pp": -3.6699999999999924,
+      "sd_acc_diff_pp": 0.4687216658103239,
+      "paired_t_acc_p": 0.005393270169524235,
+      "per_seed_mf1_diff": [
+        -0.028730000000000033,
+        -0.055949999999999944,
+        -0.061410000000000076
+      ],
+      "mean_mf1_diff": -0.04869666666666669,
+      "paired_t_mf1_p": 0.040479390774667806,
+      "per_seed_image_mcnemar_and_boot95": {
+        "42": {
+          "a_only_ok": 664,
+          "b_only_ok": 1372,
+          "mcnemar_exact_p": 1.852327553514521e-56,
+          "img_boot95_ci_low": -3.9800000190734863,
+          "img_boot95_ci_high": -3.1050000190734863
+        },
+        "43": {
+          "a_only_ok": 657,
+          "b_only_ok": 1313,
+          "mcnemar_exact_p": 3.377422648969859e-50,
+          "img_boot95_ci_low": -3.7100000381469727,
+          "img_boot95_ci_high": -2.8450000286102295
+        },
+        "44": {
+          "a_only_ok": 612,
+          "b_only_ok": 1450,
+          "mcnemar_exact_p": 4.85540316576396e-78,
+          "img_boot95_ci_low": -4.619999885559082,
+          "img_boot95_ci_high": -3.759749990701677
+        }
+      },
+      "pooled_3seed_mcnemar": {
+        "a_only_ok": 1933,
+        "b_only_ok": 4135,
+        "p_exact": 1.1843903930637357e-179
+      }
+    }
+  }
+}

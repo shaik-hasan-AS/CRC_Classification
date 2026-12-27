@@ -40,6 +40,17 @@ manuscripts/
 MedLite_CRC_Final_Corrected/
 MedLite_CRC_Round2_Revision/
 medlite_revision_evidence/
+batch*_final_submission/
+batch2_existing_evidence_audit/
+batch3_external_validation/
+batch4_submission_sync/
+batch5_gpu_experiments/
+batch6_kather_multiseed/
+batch8_final_audit/
+gpu_benchmark_audit/
+round2_plain_c47_control/
+SKILL.md
+IEEE_Access_Round2_Official_Comments_Extract.md
 latex_source/
 *.docx
 *.doc

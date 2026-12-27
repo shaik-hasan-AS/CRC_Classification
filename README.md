@@ -44,9 +44,11 @@ Exported all 8 models to ONNX (`MedLite-CRC`, `Baseline CNN + KD`, `Width-Only C
 | **ResNet-50** | 23.526 | 94.33% | 58.13 ± 1.17 | 0.25 + 90.00 MB | 94.62% | 0.9171 | 16.96 ± 0.52 | 22.71 |
 | **Baseline CNN + KD (Seed 42)** | **0.453** | 95.63% | 5.58 ± 0.15 | 0.12 + 1.72 MB | 95.85% | 0.9465 | 2.72 ± 0.07 | **0.55** |
 | **Width-Only CNN + KD (Seed 42)** | 0.481 | 95.19% | 7.97 ± 0.29 | 0.12 + 1.82 MB | 95.36% | 0.9402 | 4.70 ± 0.24 | 0.58 |
+| **Plain CNN (`C = 47`) + KD (Seed 42)\*\*** | 0.961 | 95.77% | 13.33 ± 0.19 | 0.12 + 3.65 MB | 95.96% | 0.9464 | 7.77 ± 0.21 | 1.04 |
 | **MobileNetV3-Small** | 1.530 | 94.03% | **1.27 ± 0.07** | 0.33 + 5.90 MB | 92.92% | 0.9125 | **1.48 ± 0.10** | 1.84 |
 
-*\*`torch.onnx.export(..., dynamo=True)` stores FP32 graph metadata (`.onnx`) alongside external weights (`.onnx.data`), whereas static QDQ INT8 embeds weights directly into a single `.onnx` file.*
+*\*`torch.onnx.export(..., dynamo=True)` stores FP32 graph metadata (`.onnx`) alongside external weights (`.onnx.data`), whereas static QDQ INT8 embeds weights directly into a single `.onnx` file.*  
+*\*\*Standalone identical-protocol ORT `1.32.0` session (`1` thread, batch size `1`, `500` NCT calibration patches; `86.98 MiB` INT8 peak RSS); exact INT8 size `1.040 MiB`. Across seeds `42–44`, QDQ INT8 averaged `95.82% ± 0.58%` (`5.60 ± 0.10 ms`) for MedLite-CRC vs. `95.77% ± 0.16%` (`2.72 ± 0.02 ms`) for `Plain CNN (C = 32) + KD` (`results/onnx_int8_3seed_results.csv`).*
 
 ---
 
@@ -96,7 +98,14 @@ Fine-tuned vs. trained from scratch under **slide- or case-grouped Train / Val /
 Fixed-architecture runs (`15` epochs; checkpoint selected by internal 20% validation split of each training folder, then evaluated on the cohort holdout):
 - **STARC-9 (54,000-tile official val split, trained on 63,000 sampled tiles):** MedLite-CRC (Standard) **99.79%**, MedLite-CRC (KD) **99.75%**, EfficientNet-B0 **99.68%**, ShuffleNetV2 **99.68%**, MobileNetV2 **99.63%**, ResNet-50 **99.60%**.
 - **CRC-5000 (legacy 80/20 image-level 7-class split):** MedLite-CRC (KD) **93.94%**, MedLite-CRC (Standard) **92.00%**, EfficientNet-B0 **92.00%**, ResNet-50 **89.43%**, MobileNetV2 **89.00%**, ShuffleNetV2 **87.14%** (see grouped slide-disjoint split above for the leak-free comparison).
-- **Kather MSI/MSS (official patient-disjoint split, $k=109$ test patients):** Pretrained **81.65%** (89/109) vs. Scratch **66.06%** (72/109; paired $p=0.00151$; patch-level Scratch 63.88% AMP / 63.85% FP32).
+- **Kather MSI/MSS (official patient-disjoint split, $k=109$ test patients, $78{,}249$ test tiles):** Extending scratch training to 15 epochs across seeds `42, 43, 44` (locked split seed `42`) yields **`77.98% ± 1.59%`** patient-level accuracy (`79.82%`, `77.06%`, `77.06%`; Macro-F1 **`0.7258 ± 0.0192`**, Binary AUROC **`0.8058 ± 0.0139`**) and **`67.94% ± 1.21%`** separate patch-level FP32 accuracy (`67.05%–69.32%`), improving over the undertrained 3-epoch scratch baseline (`66.06%` patient / `63.85%` FP32 [`63.88%` AMP] patch; `+11.01 to +13.76 pp`, exact McNemar `p = 0.00260–0.02896`). Single-seed (`seed 42`) Pretrained runs reached `81.65%` patient accuracy (3-ep and 15-ep CE, `15-ep` AUROC `0.8578`; `p = 0.2266–0.8036`, not establishing statistical equivalence) and `83.49%` (30-ep focal, `p = 0.0391–0.3438`; 15-ep CE used `mixup=0.1` and `2` warmup epochs).
+
+### Untouched External Validation (`TSR-CRC Test-set2`) & Compute-Matched `Plain CNN (C = 47)` Control
+
+Frozen zero-shot ONNX Runtime FP32 evaluation across untouched `TSR-CRC Test-set2` (`Zenodo 4024676`, `48` Yunnan WSIs, zero SHA-256 / dHash overlap; `TCGA`-overlapping `Training-set-part1` excluded; `results/tsr_crc_per_seed_results.csv`):
+- **Aligned-8 (`n = 20,000`, `NOR→NORM`, excluding empty-glass `BAC`, 3-seed mean ± SD):** `SEBlock + KD` **`78.85% ± 2.96%`** (`0.7651` MF1, 6-test Holm `p = 0.0324` vs. MedLite), `Coordinate Attention + KD` **`78.36% ± 2.44%`**, `ShuffleNetV2 + KD` **`77.73% ± 1.53%`**, `MedLite-CRC + KD` `75.18% ± 2.71%`, `Plain CNN (C=32) + KD` `74.00% ± 2.21%`, `Width-Only (C=33) + KD` `73.40% ± 1.70%`.
+- **Compute-Matched `Plain CNN (C = 47) + KD` (Seed 42 Control; `960,830` params, `0.7165 GMACs` / `1.4331 GFLOPs`):** Cuts parameters by `49.8%` (`482,095` vs. `960,830`) and INT8 ONNX binary size by `41.9%` (`0.604` vs. `1.040 MiB`) in MedLite-CRC's favor while running faster on CPU INT8 (`5.45–5.70 ms` vs. `7.77 ms`). On accuracy, seed-42 MedLite leads unmasked `CRC-VAL-HE-7K` (`96.27%` vs. `95.77%`, patch-level McNemar `p = 0.0122`), matches under `0.85` masking (`95.95%` vs. `96.17%`, `p = 0.3097`), and trails `C = 47` on seed-42 `TSR-CRC` Aligned-8 (`72.14%` vs. `76.18%`, `p = 5.54e-78`; `results/plain_c47_comparison.csv`).
+- **Blocked Candidate Cohort:** `Central Finland` (`Mendeley 37t2d6xmy2.1`, `2,770` tiles) returned HTTP 403 CDN anti-bot challenges (`n = 0` evaluated).
 
 ---
 
@@ -133,6 +142,9 @@ Direct commands for the revision experiments:
 - **Recompute 60-Epoch 3-Seed Tables & Statistical Tests (CPU, zero GPU/dataset needed):** `python scripts/recompute_final60_stats.py --from-paired`
 - **Verify Exploratory 2×2 Component Ablation & 3-Seed `ShuffleNetV2 + KD` Contrasts (CPU, zero GPU/dataset needed):** `python scripts/recompute_round2_comparisons.py`
 - **Verify Paired Case-Clustered Transfer CIs & Kather Patient-Level Results (CPU, zero GPU/dataset needed):** `python scripts/recompute_cluster_bootstrap.py`
+- **Verify 3-Seed ONNX INT8, Untouched `TSR-CRC Test-set2`, 15-Ep Kather Scratch, & `C = 47` Tables (CPU, zero GPU/dataset needed):** `python scripts/recompute_final_round2_tables.py`
+- **Run Frozen Untouched `TSR-CRC Test-set2` CPU Inference (requires `data/TSR-CRC-Test-set2`):** `python scripts/eval_tsr_crc_frozen.py`
+- **Run 15-Ep Kather MSI/MSS Multi-Seed Scratch & `Plain CNN (C = 47)` Control:** `python scripts/run_kather_15ep_scratch.py --config configs/kather_scratch_15ep_seed42.yaml`, `python scripts/run_kather_multiseed.py --seeds 43 44`, `python scripts/run_plain_c47_control.py`, and `python scripts/eval_plain_c47_post.py`
 - **Verify Frozen Final-60 `CRC-5000` & `STARC-9` External Metrics from Raw Predictions (CPU, zero GPU/dataset needed):** `python results/revision_eval_30min/verify_from_raw_predictions.py` (`CRC-5000`: `72.06% ± 0.96%`, `STARC-9` aligned 8-class: `57.00% ± 1.55%`)
 - **Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44):** `python scripts/run_medlite_final60.py`
 - **Controlled KD Ablations & Matched `ShuffleNetV2 + KD` (`Seeds 42–44` / Exploratory `Cells B–C` Seed 42):** `python scripts/run_controlled_kd.py --configs configs/kd_seblock_seed*.yaml configs/kd_coord_seed*.yaml configs/kd_width_only_seed*.yaml configs/kd_shufflenetv2_seed*.yaml configs/kd_cellB_stainnorm_seed42.yaml configs/kd_cellC_multiscale_seed42.yaml`
@@ -167,15 +179,29 @@ CRC_Classification/
 │   ├── final60_paired_predictions_masked085.csv
 │   ├── onnx_benchmark.csv
 │   ├── onnx_cpu_peak_memory.csv
+│   ├── onnx_int8_3seed_results.csv
 │   ├── masking_sensitivity.csv
 │   ├── component_ablation_results.csv
 │   ├── component_ablation_stats.json
 │   ├── matched_baseline_results.csv
 │   ├── matched_baseline_stats.json
+│   ├── tsr_crc_class_mapping.csv
+│   ├── tsr_crc_per_seed_results.csv
+│   ├── tsr_crc_summary_stats.json
+│   ├── plain_c47_comparison.csv
+│   ├── plain_c47_mcnemar_tests.csv
+│   ├── plain_c47_onnx_benchmark.csv
+│   ├── plain_c47_tsr_crc_results.csv
 │   ├── grouped_transfer_results.csv
 │   ├── paired_cluster_statistics.csv
 │   ├── paired_cluster_statistics.json
 │   ├── kather_patient_predictions.csv
+│   ├── kather_15ep_scratch_per_seed.csv
+│   ├── kather_15ep_scratch_summary.csv
+│   ├── kather_15ep_paired_comparisons.csv
+│   ├── kather_15ep_patient_predictions_seed42.csv
+│   ├── kather_15ep_patient_predictions_seed43.csv
+│   ├── kather_15ep_patient_predictions_seed44.csv
 │   ├── kather_reconciliation.json
 │   ├── grouped_predictions/    # Per-image grouped test predictions (EBHI-SEG, CRC-HGD-v1, CRC-5000)
 │   ├── frozen_starc9_dedup_sensitivity.json
@@ -199,6 +225,8 @@ CRC_Classification/
   - **EBHI-SEG:** Shi et al., *Frontiers in Medicine* 10, 1114673 (2023).
   - **CRC-HGD-v1:** Amjadi et al., *Mendeley Data V4* (2026).
   - **Kather MSI/MSS:** Kather et al., *Nature Medicine* 25(7), 1054–1056 (2019).
+  - **TSR-CRC Test-set2:** Zhao et al., *EBioMedicine* 61, 103054 (2020), *Zenodo 4024676*.
+  - **Central Finland:** Petäinen et al., *PLOS ONE* 18(5), e0286270 (2023), *Mendeley 37t2d6xmy2.1*.
 
 ## Citation
 

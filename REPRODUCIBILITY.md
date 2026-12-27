@@ -178,3 +178,20 @@ Evaluates the frozen 60-epoch `NCT-100K`-trained `MedLite-CRC + KD` checkpoints 
   python scripts/recompute_cluster_bootstrap.py
   ```
   Recomputes the `2×2` factorial main/interaction effects from `results/component_ablation_results.csv`, the exploratory `df=2` paired tests from `results/matched_baseline_results.csv`, `B=10,000` paired case-clustered bootstrap CIs (`EBHI-SEG`, `CRC-HGD-v1`, descriptive `CRC-5000`) from `results/grouped_predictions/*.csv`, and official `k=109` patient-disjoint `Kather MSI/MSS` metrics from `results/kather_patient_predictions.csv`.
+
+---
+
+## 10. Round 2 Compute-Matched Control (`C = 47`), 3-Seed ONNX INT8, Untouched `TSR-CRC Test-set2`, & 15-Epoch Kather Scratch
+
+- **Verify All Additional Round 2 Tables on CPU (zero GPU / zero dataset needed):**
+  ```bash
+  python scripts/recompute_final_round2_tables.py
+  ```
+- **3-Seed QDQ INT8 ONNX (`scripts/eval_onnx_int8_3seed.py`, `results/onnx_int8_3seed_results.csv`):**
+  - Re-exports and quantizes seeds `42, 43, 44` for `MedLite-CRC + KD` (`95.82% ± 0.58%`, `5.60 ± 0.10 ms`) and `Plain CNN C=32 + KD` (`95.77% ± 0.16%`, `2.72 ± 0.02 ms`).
+- **Frozen Zero-Shot Untouched `TSR-CRC Test-set2` (`scripts/eval_tsr_crc_frozen.py`, `results/tsr_crc_per_seed_results.csv`):**
+  - Evaluates `data/TSR-CRC-Test-set2` (`20,000` Aligned-8 tiles excluding `BAC`, `22,500` 9-class sensitivity) on CPU using the 60-epoch `NCT-100K` checkpoints (`SEBlock + KD`: `78.85% ± 2.96%`, `Coordinate Attention + KD`: `78.36% ± 2.44%`, `ShuffleNetV2 + KD`: `77.73% ± 1.53%`, `MedLite-CRC + KD`: `75.18% ± 2.71%`, `Plain CNN C=32 + KD`: `74.00% ± 2.21%`, `Width-Only C=33 + KD`: `73.40% ± 1.70%`).
+- **15-Epoch Patient-Disjoint Kather MSI/MSS Scratch (`configs/kather_scratch_15ep_seed{42,43,44}.yaml`, `scripts/run_kather_15ep_scratch.py`, `scripts/run_kather_multiseed.py`):**
+  - Locks internal 80/20 split to `split_seed: 42` (`SHA-256 b5774f2b...`) while sweeping training seeds `42, 43, 44` (`77.98% ± 1.59%` patient accuracy across `k=109` test patients; `results/kather_15ep_patient_predictions_seed{42,43,44}.csv`).
+- **Seed-42 Compute-Matched `Plain CNN (C = 47) + KD` Control (`configs/kd_plain_c47_seed42.yaml`, `scripts/run_plain_c47_control.py`, `scripts/eval_plain_c47_post.py`):**
+  - `base_channels=47`, `960,830` params, `0.716545` GMACs (`1.433091` GFLOPs) under identical 60-epoch `MobileNetV2` KD (`95.77%` unmasked / `96.17%` masked-0.85 on `CRC-VAL-HE-7K`; `76.18%` Aligned-8 on `TSR-CRC Test-set2`; `7.77 ms` / `1.040 MiB` ONNX QDQ INT8).

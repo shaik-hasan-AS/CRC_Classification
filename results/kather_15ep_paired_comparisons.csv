@@ -1,0 +1,16 @@
+scratch_seed,comparison_A_minus_B,acc_A_pct,acc_B_pct,delta_acc_pp,ci95_acc_lo,ci95_acc_hi,delta_mf1,ci95_mf1_lo,ci95_mf1_hi,A_only_correct,B_only_correct,both_correct,both_wrong,exact_mcnemar_p
+42,Pretrained_3ep_seed42 - Scratch_15ep_seed42,81.65,79.82,1.83,-4.59,8.26,0.0004,-0.0862,0.0842,8,6,81,14,0.790527
+42,Pretrained_15ep_seed42 - Scratch_15ep_seed42,81.65,79.82,1.83,-5.5,9.17,0.0004,-0.0948,0.0947,9,7,80,13,0.803619
+42,Pretrained_30ep_Focal_seed42 - Scratch_15ep_seed42,83.49,79.82,3.67,-1.83,9.17,0.0367,-0.0253,0.1024,7,3,84,15,0.34375
+42,Scratch_15ep_seed42 - Scratch_3ep_seed42,79.82,66.06,13.76,5.5,22.02,0.2082,0.0997,0.3124,19,4,68,18,0.002599
+42,Scratch_15ep_seed42 - Majority_MSS_baseline,79.82,72.48,7.34,-2.75,16.51,0.3268,0.2201,0.4202,19,11,68,11,0.200488
+43,Pretrained_3ep_seed42 - Scratch_15ep_seed43,81.65,77.06,4.59,-1.83,11.93,0.0265,-0.0611,0.1107,10,5,79,15,0.301758
+43,Pretrained_15ep_seed42 - Scratch_15ep_seed43,81.65,77.06,4.59,-2.75,11.93,0.0265,-0.0685,0.1206,11,6,78,14,0.332306
+43,Pretrained_30ep_Focal_seed42 - Scratch_15ep_seed43,83.49,77.06,6.42,0.92,12.84,0.0628,0.0,0.128,9,2,82,16,0.06543
+43,Scratch_15ep_seed43 - Scratch_3ep_seed42,77.06,66.06,11.01,1.83,20.18,0.1821,0.0726,0.2886,19,7,65,18,0.028959
+43,Scratch_15ep_seed43 - Majority_MSS_baseline,77.06,72.48,4.59,-5.5,14.68,0.3007,0.1908,0.3965,19,14,65,11,0.48685
+44,Pretrained_3ep_seed42 - Scratch_15ep_seed44,81.65,77.06,4.59,-0.92,11.01,0.0379,-0.0348,0.1091,8,3,81,17,0.226562
+44,Pretrained_15ep_seed42 - Scratch_15ep_seed44,81.65,77.06,4.59,-1.83,11.93,0.0379,-0.0561,0.1307,10,5,79,15,0.301758
+44,Pretrained_30ep_Focal_seed42 - Scratch_15ep_seed44,83.49,77.06,6.42,1.83,11.93,0.0742,0.0182,0.1384,8,1,83,17,0.039062
+44,Scratch_15ep_seed44 - Scratch_3ep_seed42,77.06,66.06,11.01,2.75,20.18,0.1707,0.0546,0.2825,19,7,65,18,0.028959
+44,Scratch_15ep_seed44 - Majority_MSS_baseline,77.06,72.48,4.59,-4.59,13.76,0.2893,0.1804,0.3858,17,12,67,13,0.458258
