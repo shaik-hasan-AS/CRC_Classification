@@ -1,6 +1,6 @@
-> **[HISTORICAL ARCHIVE — SUPERSEDED BY IEEE ACCESS ROUND 2 MANUSCRIPT (`Access-2026-51767`)]**
+> **[HISTORICAL ARCHIVE — SUPERSEDED BY IEEE ACCESS ROUND 2 REVISION (`Access-2026-65211`)]**
 > Numbers in this file reflect early development logs (prior 200-epoch `96.47% +/- 0.22%` archive, `1.65 ms` / `0.72 MB` legacy quant notes, `0.726 GMACs` mislabeled as GFLOPs, or `63.88%` patch-level Kather scratch accuracy).
-> Authoritative Round 2 metrics: `MedLite-CRC + KD` (`0.482M`, `0.7259 GMACs / 1.4517 GFLOPs`) = `96.27%` canonical seed-42 (`95.73% +/- 0.61%` 60-ep 3-seed mean vs. `Plain CNN + KD` `95.66% +/- 0.08%`, `p=0.876`), INT8 `5.45 ms` / `0.60 MiB` on Ryzen 7 7840HS CPU, `CRC-HGD-v1` `47.80% -> 54.92%`, Kather patient-level `66.06% -> 81.65%`.
+> Authoritative Round 2 metrics: `MedLite-CRC + KD` (`0.482M`, `0.7259 GMACs / 1.4517 GFLOPs`) = `96.27%` canonical seed-42 (`95.73% +/- 0.61%` 60-ep 3-seed mean vs. `Plain CNN C=32 + KD` `95.66% +/- 0.08%`, `p=0.876`), complete 12-run `2x2` factorial (`Cells A–D`: `95.66% / 95.62% / 95.77% / 95.73%`), INT8 `5.45 ms` (`5.60 +/- 0.10 ms` 3-seed) / `0.604 MiB` on Ryzen 7 7840HS CPU, untouched `TSR-CRC` Aligned-8 `75.18%` (`SEBlock 78.85%`), `CRC-HGD-v1` `47.80% -> 54.92%`, Kather 15-ep scratch `77.98% +/- 1.59%` vs. single-seed pretraining `81.65%–83.49%`.
 
 # 📚 Comparative Literature Review and Meta-Analysis: MedLite-CRC vs. State-of-the-Art (SOTA)
 

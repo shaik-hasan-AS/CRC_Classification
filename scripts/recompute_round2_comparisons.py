@@ -85,6 +85,48 @@ def main():
     print(f"  MedLite vs Plain CNN:     {c_mp['mean_diff_pp']:+.2f} pp (95% CI [{c_mp['ci95_low']:+.2f}, {c_mp['ci95_high']:+.2f}], p={c_mp['p_value']:.4f})")
     print(f"  Plain CNN vs ShuffleNet:  {c_ps['mean_diff_pp']:+.2f} pp (95% CI [{c_ps['ci95_low']:+.2f}, {c_ps['ci95_high']:+.2f}], p={c_ps['p_value']:.4f})")
     print(f"  MedLite vs ShuffleNet:    {c_ms['mean_diff_pp']:+.2f} pp (95% CI [{c_ms['ci95_low']:+.2f}, {c_ms['ci95_high']:+.2f}], p={c_ms['p_value']:.4f})")
+
+    # 3. Complete 12-run 3-seed 2x2 factorial ablation (Cells A, B, C, D x seeds 42-44)
+    fac_df = pd.read_csv(REPO_ROOT / "results/factorial_ablation_final.csv")
+    runs_df = fac_df[fac_df["cell"].isin(["A", "B", "C", "D"])].copy()
+    runs_df["seed"] = runs_df["seed"].astype(int)
+    assert len(runs_df) == 12
+    print("\n=== COMPLETE 12-RUN (3-SEED) 2x2 FACTORIAL ABLATION (CRC-VAL-HE-7K) ===")
+    by_cell = {}
+    for cell_key in ["A", "B", "C", "D"]:
+        sub = runs_df[runs_df["cell"] == cell_key].sort_values("seed")
+        u_acc = sub["unmasked_acc_pct"].astype(float).to_numpy()
+        m_acc = sub["masked085_acc_pct"].astype(float).to_numpy()
+        by_cell[cell_key] = (u_acc, m_acc)
+        print(
+            f"  Cell {cell_key}: Unmasked={u_acc.mean():.2f}% +/- {u_acc.std(ddof=1):.2f}% | "
+            f"Masked0.85={m_acc.mean():.2f}% +/- {m_acc.std(ddof=1):.2f}%"
+        )
+    a_u, a_m = by_cell["A"]
+    b_u, b_m = by_cell["B"]
+    c_u, c_m = by_cell["C"]
+    d_u, d_m = by_cell["D"]
+    stain_u = 0.5 * ((b_u - a_u) + (d_u - c_u))
+    multi_u = 0.5 * ((c_u - a_u) + (d_u - b_u))
+    inter_u = (d_u - b_u) - (c_u - a_u)
+    stain_m = 0.5 * ((b_m - a_m) + (d_m - c_m))
+    multi_m = 0.5 * ((c_m - a_m) + (d_m - b_m))
+    inter_m = (d_m - b_m) - (c_m - a_m)
+    print(f"  Unmasked StainNorm ME:   {stain_u.mean():+.4f} +/- {stain_u.std(ddof=1):.4f} pp | Masked: {stain_m.mean():+.4f} +/- {stain_m.std(ddof=1):.4f} pp")
+    print(f"  Unmasked MultiScale ME:  {multi_u.mean():+.4f} +/- {multi_u.std(ddof=1):.4f} pp | Masked: {multi_m.mean():+.4f} +/- {multi_m.std(ddof=1):.4f} pp")
+    print(f"  Unmasked Interaction:    {inter_u.mean():+.4f} +/- {inter_u.std(ddof=1):.4f} pp | Masked: {inter_m.mean():+.4f} +/- {inter_m.std(ddof=1):.4f} pp")
+
+    # 4. 3-Seed CPU QDQ INT8 ONNX Benchmarks for Cell B & Cell C
+    print("\n=== 3-SEED CPU QDQ INT8 ONNX (CELL B & CELL C) ===")
+    for label, path in [("Cell B (+StainNorm)", "results/onnx_int8_cellB_3seed_results.csv"), ("Cell C (+MultiScale)", "results/onnx_int8_cellC_3seed_results.csv")]:
+        odf = pd.read_csv(REPO_ROOT / path).sort_values("seed")
+        assert len(odf) == 3
+        print(
+            f"  {label:<22} | INT8={odf['onnx_int8_acc_pct'].mean():.2f}% +/- {odf['onnx_int8_acc_pct'].std(ddof=1):.2f}% | "
+            f"MF1={odf['onnx_int8_macro_f1'].mean():.4f} +/- {odf['onnx_int8_macro_f1'].std(ddof=1):.4f} | "
+            f"Lat={odf['int8_latency_ms'].mean():.2f} +/- {odf['int8_latency_ms'].std(ddof=1):.2f} ms | "
+            f"Size={odf['int8_size_mib'].mean():.3f} MiB"
+        )
     print("\nROUND2_COMPARISONS_PARITY_VERIFIED: OK")
 
 

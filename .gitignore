@@ -32,6 +32,7 @@ configs/temp_*.yaml
 *.swp
 *~
 Humanizer_SKILL.md
+HUMANIZER_SKILL.md
 
 # Unpublished manuscript drafts, LaTeX builds, and local review/revision bundles
 docs/*manuscript*
@@ -39,6 +40,7 @@ docs/*manuscript*
 manuscripts/
 MedLite_CRC_Final_Corrected/
 MedLite_CRC_Round2_Revision/
+MedLite_CRC_Round2_Final_Deliverables/
 medlite_revision_evidence/
 batch*_final_submission/
 batch2_existing_evidence_audit/
@@ -47,8 +49,12 @@ batch4_submission_sync/
 batch5_gpu_experiments/
 batch6_kather_multiseed/
 batch8_final_audit/
+gpu_budget_audit/
 gpu_benchmark_audit/
 round2_plain_c47_control/
+round2_targeted_experiments/
+round2_cellB_seed43_44/
+round2_cellC_seed44/
 SKILL.md
 IEEE_Access_Round2_Official_Comments_Extract.md
 latex_source/

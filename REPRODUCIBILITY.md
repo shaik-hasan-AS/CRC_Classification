@@ -22,12 +22,12 @@ All experiments were executed on the same Linux workstation (`hasan-LOQ-15APH8`,
   - Oct 2 manuscript figures snapshot: `008b7fcd875ae62eb4f90ecb5d978273e08dba8a`
   - Oct 4 multi-seed ablation runs: `91cf9ec2cf74ac81e42f915d40e6a679d231cfb7`
 
-### B. IEEE Access Revision Experiments (November 2026 / Tag `ieee-access-revision-v1`)
+### B. IEEE Access Revision Experiments (November – December 2026)
 - **Python:** `3.14.4`
 - **PyTorch:** `2.12.0+cu130`
 - **TorchVision:** `0.27.0+cu130`
 - **GPU:** NVIDIA GeForce RTX 4060 Laptop GPU (8,188 MiB VRAM)
-- **NVIDIA Driver:** `595.99.02`
+- **NVIDIA Driver:** `595.99.02` (Batches 1–6 / `v1`) and `595.112.07` (C=47 audit/run & Cells B/C factorial completions)
 - **CPU:** AMD Ryzen 7 7840HS (8 cores, 16 threads)
 - **ONNX Runtime:** `1.32.0` (`onnx 1.23.2`, `onnxscript 0.7.2`)
 
@@ -166,18 +166,23 @@ Evaluates the frozen 60-epoch `NCT-100K`-trained `MedLite-CRC + KD` checkpoints 
 
 ---
 
-## 9. Round 2 Component Factorial, 3-Seed `ShuffleNetV2 + KD`, & Cluster Bootstrap
+## 9. Complete 12-Run `2×2` Component Factorial, 3-Seed `ShuffleNetV2 + KD`, & Cluster Bootstrap
 
-- **Exploratory Seed-42 `2×2` Component Factorial (`configs/kd_cellB_stainnorm_seed42.yaml`, `configs/kd_cellC_multiscale_seed42.yaml`):**
-  - Isolates `LearnableStainNorm` (`Cell B`: `95.40%` unmasked / `95.79%` masked) and `MultiScaleBranch` (`Cell C`: `96.11%` unmasked / `96.32%` masked) relative to `Plain CNN + KD` (`Cell A`: `95.63%`) and full `MedLite-CRC + KD` (`Cell D`: `96.27%`) under the identical `60`-epoch MobileNetV2 KD protocol.
+- **Complete `2×2` Component Factorial (`configs/kd_cellB_stainnorm_seed{42,43,44}.yaml`, `configs/kd_cellC_multiscale_seed{42,43,44}.yaml`; `results/factorial_ablation_final.csv`):**
+  - Evaluates all 4 factorial cells across all 3 matched seeds (`42, 43, 44`; 12 runs total) under the identical `60`-epoch `MobileNetV2` KD protocol (`AdamW lr=1e-3`, `T=3.0`, `alpha=0.4`, `ForegroundMasking(0.85)`):
+    - `Cell A (Plain CNN C=32 + KD)`: `95.66% ± 0.08%` unmasked / `95.69% ± 0.09%` masked `0.85`
+    - `Cell B (+LearnableStainNorm only)`: `95.62% ± 0.37%` (`95.40%`, `95.42%`, `96.04%`) unmasked / `95.81% ± 0.13%` masked `0.85`
+    - `Cell C (+MultiScaleBranch only)`: `95.77% ± 0.38%` (`96.11%`, `95.84%`, `95.36%`) unmasked / `95.80% ± 0.52%` masked `0.85`
+    - `Cell D (Full MedLite-CRC + KD)`: `95.73% ± 0.61%` (`96.27%`, `95.07%`, `95.85%`) unmasked / `95.73% ± 0.28%` masked `0.85`
+  - Paired 3-seed unmasked effects: `StainNorm` main effect `-0.0395 ± 0.5084 pp` (`+0.00006 ± 0.00771` MF1), `MultiScaleBranch` main effect `+0.1091 ± 0.4923 pp` (`+0.00052 ± 0.00487` MF1), Interaction `-0.0047 ± 0.4059 pp` (`+0.00030 ± 0.00651` MF1); masked `0.85`: `+0.0232 ± 0.3420`, `+0.0186 ± 0.2948`, `-0.1857 ± 0.3790 pp`.
 - **Matched 3-Seed `ShuffleNetV2 + KD` (`configs/kd_shufflenetv2_seed{42,43,44}.yaml`):**
   - Sequential `60`-epoch `MobileNetV2` distillation across seeds `42, 43, 44` (`94.47%`, `94.39%`, `94.62%` → `94.49% ± 0.12%` unmasked).
-- **Verify All Round 2 Comparisons & Paired Case-Clustered Transfer Bootstrap on CPU (zero GPU / zero dataset needed):**
+- **Verify All Round 2 Factorial Effects, ONNX Cell B/C Means, & Paired Case-Clustered Transfer Bootstrap on CPU (zero GPU / zero dataset needed):**
   ```bash
   python scripts/recompute_round2_comparisons.py
   python scripts/recompute_cluster_bootstrap.py
   ```
-  Recomputes the `2×2` factorial main/interaction effects from `results/component_ablation_results.csv`, the exploratory `df=2` paired tests from `results/matched_baseline_results.csv`, `B=10,000` paired case-clustered bootstrap CIs (`EBHI-SEG`, `CRC-HGD-v1`, descriptive `CRC-5000`) from `results/grouped_predictions/*.csv`, and official `k=109` patient-disjoint `Kather MSI/MSS` metrics from `results/kather_patient_predictions.csv`.
+  Recomputes the seed-42 contrasts (`results/component_ablation_results.csv`), the complete 12-run `2×2` factorial main/interaction effects (`results/factorial_ablation_final.csv`), 3-seed Cell B & Cell C ONNX INT8 means (`results/onnx_int8_cellB_3seed_results.csv`, `results/onnx_int8_cellC_3seed_results.csv`), the exploratory `df=2` paired tests (`results/matched_baseline_results.csv`), `B=10,000` paired case-clustered bootstrap CIs (`EBHI-SEG`, `CRC-HGD-v1`, descriptive `CRC-5000`), and official `k=109` patient-disjoint `Kather MSI/MSS` metrics.
 
 ---
 
@@ -187,8 +192,8 @@ Evaluates the frozen 60-epoch `NCT-100K`-trained `MedLite-CRC + KD` checkpoints 
   ```bash
   python scripts/recompute_final_round2_tables.py
   ```
-- **3-Seed QDQ INT8 ONNX (`scripts/eval_onnx_int8_3seed.py`, `results/onnx_int8_3seed_results.csv`):**
-  - Re-exports and quantizes seeds `42, 43, 44` for `MedLite-CRC + KD` (`95.82% ± 0.58%`, `5.60 ± 0.10 ms`) and `Plain CNN C=32 + KD` (`95.77% ± 0.16%`, `2.72 ± 0.02 ms`).
+- **3-Seed QDQ INT8 ONNX (`scripts/eval_onnx_int8_3seed.py`, `results/onnx_int8_3seed_results.csv`, `results/onnx_int8_cellB_3seed_results.csv`, `results/onnx_int8_cellC_3seed_results.csv`):**
+  - Re-exports and quantizes seeds `42, 43, 44` across all four factorial cells under the identical single-threaded Ryzen 7 7840HS ORT `1.32.0` QDQ protocol: `Cell A / Plain C=32 + KD` (`95.77% ± 0.16%`, `2.72 ± 0.02 ms`, `0.549 MiB`), `Cell B (+StainNorm)` (`95.55% ± 0.57%`, `2.79 ± 0.02 ms`, `0.553 MiB`), `Cell C (+MultiScale)` (`95.75% ± 0.23%`, `5.49 ± 0.07 ms`, `0.601 MiB`), and `Cell D / MedLite-CRC + KD` (`95.82% ± 0.58%`, `5.60 ± 0.10 ms`, `0.604 MiB`).
 - **Frozen Zero-Shot Untouched `TSR-CRC Test-set2` (`scripts/eval_tsr_crc_frozen.py`, `results/tsr_crc_per_seed_results.csv`):**
   - Evaluates `data/TSR-CRC-Test-set2` (`20,000` Aligned-8 tiles excluding `BAC`, `22,500` 9-class sensitivity) on CPU using the 60-epoch `NCT-100K` checkpoints (`SEBlock + KD`: `78.85% ± 2.96%`, `Coordinate Attention + KD`: `78.36% ± 2.44%`, `ShuffleNetV2 + KD`: `77.73% ± 1.53%`, `MedLite-CRC + KD`: `75.18% ± 2.71%`, `Plain CNN C=32 + KD`: `74.00% ± 2.21%`, `Width-Only C=33 + KD`: `73.40% ± 1.70%`).
 - **15-Epoch Patient-Disjoint Kather MSI/MSS Scratch (`configs/kather_scratch_15ep_seed{42,43,44}.yaml`, `scripts/run_kather_15ep_scratch.py`, `scripts/run_kather_multiseed.py`):**

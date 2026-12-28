@@ -4,7 +4,7 @@
 # ==============================================================================
 # Usage:
 #   Interactive menu:      bash scripts/replicate_all.sh
-#   Direct task execution: bash scripts/replicate_all.sh <1-18|all>
+#   Direct task execution: bash scripts/replicate_all.sh <1-21|all>
 # ==============================================================================
 
 set -euo pipefail
@@ -248,7 +248,8 @@ run_task() {
                 configs/kd_coord_seed42.yaml configs/kd_coord_seed43.yaml configs/kd_coord_seed44.yaml \
                 configs/kd_width_only_seed42.yaml configs/kd_width_only_seed43.yaml configs/kd_width_only_seed44.yaml \
                 configs/kd_shufflenetv2_seed42.yaml configs/kd_shufflenetv2_seed43.yaml configs/kd_shufflenetv2_seed44.yaml \
-                configs/kd_cellB_stainnorm_seed42.yaml configs/kd_cellC_multiscale_seed42.yaml
+                configs/kd_cellB_stainnorm_seed42.yaml configs/kd_cellB_stainnorm_seed43.yaml configs/kd_cellB_stainnorm_seed44.yaml \
+                configs/kd_cellC_multiscale_seed42.yaml configs/kd_cellC_multiscale_seed43.yaml configs/kd_cellC_multiscale_seed44.yaml
             ;;
         17)
             echo -e "\n${BOLD}${BLUE}--- [17] STARC-9 Deduplication Sensitivity Check ---${RESET}"
@@ -322,7 +323,7 @@ run_task() {
             exit 0
             ;;
         *)
-            echo -e "${RED}[ERROR] Invalid option: '$task'. Choose 1-18, all, or 0.${RESET}" >&2
+            echo -e "${RED}[ERROR] Invalid option: '$task'. Choose 1-21, all, or 0.${RESET}" >&2
             exit 1
             ;;
     esac

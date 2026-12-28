@@ -47,8 +47,8 @@ Exported all 8 models to ONNX (`MedLite-CRC`, `Baseline CNN + KD`, `Width-Only C
 | **Plain CNN (`C = 47`) + KD (Seed 42)\*\*** | 0.961 | 95.77% | 13.33 ± 0.19 | 0.12 + 3.65 MB | 95.96% | 0.9464 | 7.77 ± 0.21 | 1.04 |
 | **MobileNetV3-Small** | 1.530 | 94.03% | **1.27 ± 0.07** | 0.33 + 5.90 MB | 92.92% | 0.9125 | **1.48 ± 0.10** | 1.84 |
 
-*\*`torch.onnx.export(..., dynamo=True)` stores FP32 graph metadata (`.onnx`) alongside external weights (`.onnx.data`), whereas static QDQ INT8 embeds weights directly into a single `.onnx` file.*  
-*\*\*Standalone identical-protocol ORT `1.32.0` session (`1` thread, batch size `1`, `500` NCT calibration patches; `86.98 MiB` INT8 peak RSS); exact INT8 size `1.040 MiB`. Across seeds `42–44`, QDQ INT8 averaged `95.82% ± 0.58%` (`5.60 ± 0.10 ms`) for MedLite-CRC vs. `95.77% ± 0.16%` (`2.72 ± 0.02 ms`) for `Plain CNN (C = 32) + KD` (`results/onnx_int8_3seed_results.csv`).*
+*   *\*`torch.onnx.export(..., dynamo=True)` stores FP32 graph metadata (`.onnx`) alongside external weights (`.onnx.data`), whereas static QDQ INT8 embeds weights directly into a single `.onnx` file.*  
+*\*\*Standalone identical-protocol ORT `1.32.0` session (`1` thread, batch size `1`, `500` NCT calibration patches; `86.98 MiB` INT8 peak RSS); exact INT8 size `1.040 MiB`. Across seeds `42–44`, QDQ INT8 averaged `95.82% ± 0.58%` (`5.60 ± 0.10 ms`, `0.604 MiB`) for `MedLite-CRC + KD`, `95.77% ± 0.16%` (`2.72 ± 0.02 ms`, `0.549 MiB`) for `Plain CNN (C = 32) + KD`, `95.55% ± 0.57%` (`2.79 ± 0.02 ms`, `0.553 MiB`) for `Cell B (+StainNorm)`, and `95.75% ± 0.23%` (`5.49 ± 0.07 ms`, `0.601 MiB`) for `Cell C (+MultiScale)` (`results/onnx_int8_3seed_results.csv`, `results/onnx_int8_cellB_3seed_results.csv`, `results/onnx_int8_cellC_3seed_results.csv`).*
 
 ---
 
@@ -100,10 +100,16 @@ Fixed-architecture runs (`15` epochs; checkpoint selected by internal 20% valida
 - **CRC-5000 (legacy 80/20 image-level 7-class split):** MedLite-CRC (KD) **93.94%**, MedLite-CRC (Standard) **92.00%**, EfficientNet-B0 **92.00%**, ResNet-50 **89.43%**, MobileNetV2 **89.00%**, ShuffleNetV2 **87.14%** (see grouped slide-disjoint split above for the leak-free comparison).
 - **Kather MSI/MSS (official patient-disjoint split, $k=109$ test patients, $78{,}249$ test tiles):** Extending scratch training to 15 epochs across seeds `42, 43, 44` (locked split seed `42`) yields **`77.98% ± 1.59%`** patient-level accuracy (`79.82%`, `77.06%`, `77.06%`; Macro-F1 **`0.7258 ± 0.0192`**, Binary AUROC **`0.8058 ± 0.0139`**) and **`67.94% ± 1.21%`** separate patch-level FP32 accuracy (`67.05%–69.32%`), improving over the undertrained 3-epoch scratch baseline (`66.06%` patient / `63.85%` FP32 [`63.88%` AMP] patch; `+11.01 to +13.76 pp`, exact McNemar `p = 0.00260–0.02896`). Single-seed (`seed 42`) Pretrained runs reached `81.65%` patient accuracy (3-ep and 15-ep CE, `15-ep` AUROC `0.8578`; `p = 0.2266–0.8036`, not establishing statistical equivalence) and `83.49%` (30-ep focal, `p = 0.0391–0.3438`; 15-ep CE used `mixup=0.1` and `2` warmup epochs).
 
-### Untouched External Validation (`TSR-CRC Test-set2`) & Compute-Matched `Plain CNN (C = 47)` Control
+### Untouched External Validation (`TSR-CRC Test-set2`), Complete `2×2` Factorial, & `Plain CNN (C = 47)` Control
 
 Frozen zero-shot ONNX Runtime FP32 evaluation across untouched `TSR-CRC Test-set2` (`Zenodo 4024676`, `48` Yunnan WSIs, zero SHA-256 / dHash overlap; `TCGA`-overlapping `Training-set-part1` excluded; `results/tsr_crc_per_seed_results.csv`):
-- **Aligned-8 (`n = 20,000`, `NOR→NORM`, excluding empty-glass `BAC`, 3-seed mean ± SD):** `SEBlock + KD` **`78.85% ± 2.96%`** (`0.7651` MF1, 6-test Holm `p = 0.0324` vs. MedLite), `Coordinate Attention + KD` **`78.36% ± 2.44%`**, `ShuffleNetV2 + KD` **`77.73% ± 1.53%`**, `MedLite-CRC + KD` `75.18% ± 2.71%`, `Plain CNN (C=32) + KD` `74.00% ± 2.21%`, `Width-Only (C=33) + KD` `73.40% ± 1.70%`.
+- **Aligned-8 (`n = 20,000`, `NOR→NORM`, excluding empty-glass `BAC`, 3-seed mean ± SD):** `SEBlock + KD` **`78.85% ± 2.96%`** (`0.7651` MF1, 6-test Holm `p = 0.0324` vs. MedLite; joint 12-test Holm `p = 0.0647`), `Coordinate Attention + KD` **`78.36% ± 2.44%`**, `ShuffleNetV2 + KD` **`77.73% ± 1.53%`**, `MedLite-CRC + KD` `75.18% ± 2.71%`, `Plain CNN (C=32) + KD` `74.00% ± 2.21%`, `Width-Only (C=33) + KD` `73.40% ± 1.70%`.
+- **Complete 12-Run Matched `2×2` Component Factorial (`CRC-VAL-HE-7K`, 60-ep `MobileNetV2 KD`, Seeds `42–44`; `results/factorial_ablation_final.csv`):**
+  - `Cell A (Plain CNN C=32 + KD, OFF/OFF)`: `95.66% ± 0.08%` unmasked (`95.69% ± 0.09%` masked `0.85`; INT8 `95.77% ± 0.16%`, `2.72 ± 0.02 ms`).
+  - `Cell B (+LearnableStainNorm, ON/OFF)`: `95.62% ± 0.37%` unmasked (`95.81% ± 0.13%` masked `0.85`; INT8 `95.55% ± 0.57%`, `2.79 ± 0.02 ms`).
+  - `Cell C (+MultiScaleBranch, OFF/ON)`: `95.77% ± 0.38%` unmasked (`95.80% ± 0.52%` masked `0.85`; INT8 `95.75% ± 0.23%`, `5.49 ± 0.07 ms`).
+  - `Cell D (Full MedLite-CRC, ON/ON)`: `95.73% ± 0.61%` unmasked (`95.73% ± 0.28%` masked `0.85`; INT8 `95.82% ± 0.58%`, `5.60 ± 0.10 ms`).
+  - **Paired 3-Seed Effects (Unmasked):** StainNorm main effect `-0.0395 ± 0.5084 pp`, MultiScaleBranch main effect `+0.1091 ± 0.4923 pp`, Interaction `-0.0047 ± 0.4059 pp` (effects flip sign across seeds; `MultiScaleBranch` doubles GMACs `0.3493 → 0.7259` and CPU INT8 latency `2.72–2.79 → 5.49–5.60 ms` without consistent gain).
 - **Compute-Matched `Plain CNN (C = 47) + KD` (Seed 42 Control; `960,830` params, `0.7165 GMACs` / `1.4331 GFLOPs`):** Cuts parameters by `49.8%` (`482,095` vs. `960,830`) and INT8 ONNX binary size by `41.9%` (`0.604` vs. `1.040 MiB`) in MedLite-CRC's favor while running faster on CPU INT8 (`5.45–5.70 ms` vs. `7.77 ms`). On accuracy, seed-42 MedLite leads unmasked `CRC-VAL-HE-7K` (`96.27%` vs. `95.77%`, patch-level McNemar `p = 0.0122`), matches under `0.85` masking (`95.95%` vs. `96.17%`, `p = 0.3097`), and trails `C = 47` on seed-42 `TSR-CRC` Aligned-8 (`72.14%` vs. `76.18%`, `p = 5.54e-78`; `results/plain_c47_comparison.csv`).
 - **Blocked Candidate Cohort:** `Central Finland` (`Mendeley 37t2d6xmy2.1`, `2,770` tiles) returned HTTP 403 CDN anti-bot challenges (`n = 0` evaluated).
 
@@ -112,9 +118,9 @@ Frozen zero-shot ONNX Runtime FP32 evaluation across untouched `TSR-CRC Test-set
 ## Limitations
 
 1. **Development vs. Final External Test Set:** `CRC-VAL-HE-7K` was used during architectural ablation and model selection, so it functions as an external development/validation cohort rather than a completely untouched final test cohort.
-2. **Absence of Patient IDs in NCT-100K & CRC-VAL-HE-7K:** Public Zenodo record `1214456` strips patient/slide identifiers into randomized hashes (`ADI-TCGA-XXXXXXXX.tif`). Consequently, internal `NCT-100K` splits are patch-level and patient-clustered confidence intervals cannot be computed on `CRC-VAL-HE-7K`.
-3. **Matched Three-Seed vs. Historical Single-Seed Baselines & Exploratory 2x2:** `ShuffleNetV2 + KD` completed matched 60-epoch 3-seed coverage (`94.49% ± 0.12%`; `Plain CNN + KD` exceeds it by `+1.17 pp, p=0.0092`, `MedLite-CRC + KD` by `+1.23 pp, p=0.0616` ns), while `MobileNetV2`, `EfficientNet-B0`, `ResNet-50`, and `MobileNetV3-Small` remain historical single-checkpoint 200-epoch non-KD runs. Exploratory seed-42 2x2 cells tested `StainNorm`-only (`95.40%`) and `MultiScale`-only (`96.11%`).
-4. **Hardware Scope:** CPU latency and peak RSS (`81.80 MiB` INT8) were measured on an x86-64 laptop processor (AMD Ryzen 7 7840HS); direct execution on ARM/embedded edge boards (e.g., Raspberry Pi or Jetson) was not performed.
+2. **Absence of Patient IDs in NCT-100K, CRC-VAL-HE-7K, & TSR-CRC:** Public Zenodo records strip patient/slide identifiers, so statistical intervals and McNemar tests on those three cohorts remain patch-level rather than patient- or slide-clustered inference.
+3. **Matched Three-Seed vs. Single-Seed Baselines:** `ShuffleNetV2 + KD` (`94.49% ± 0.12%`; `Plain CNN + KD` `+1.17 pp, p=0.0092`, `MedLite-CRC + KD` `+1.23 pp, p=0.0616` ns) and all four `2×2` factorial cells (`Cells A–D`) have matched 3-seed coverage, whereas `Plain CNN (C = 47)` (`seed 42`), `MobileNetV2`, `EfficientNet-B0`, `ResNet-50`, `MobileNetV3-Small` (200-ep non-KD), and Table 22 Kather pretraining remain single-seed/single-checkpoint runs.
+4. **Hardware Scope:** CPU latency and peak RSS (`81.80 MiB` INT8) were measured on an x86-64 laptop processor (AMD Ryzen 7 7840HS); direct execution on ARM/embedded edge boards (e.g., Raspberry Pi or Jetson) or direct power draw was not measured.
 5. **Grouped-Split Class Coverage Constraints:** In `CRC-5000`, `BACK` patches exist only in two slides (`CRC-Prim-HE-06`, `CRC-Prim-HE-10`), so the `Val` slide split omits `BACK` while `Train` and `Test` retain all 7 classes. In `CRC-HGD-v1`, `Normal_Colon` contains only 2 case IDs (`01_Normal`, `02_Normal`), which are placed in `Train` and `Test`, leaving `Val` with 4 classes.
 6. **Implementation Notes:** `train.py` triggers early stopping on validation accuracy (`val_acc`), and all `models/medlite_crc.py` blocks use `nn.ReLU6(inplace=True)` / `F.relu6` (including the `base_channels=48` wide variant).
 
@@ -134,20 +140,20 @@ python scripts/download_data.py
 
 Run the interactive replication console or non-interactive suite:
 ```bash
-bash scripts/replicate_all.sh       # Interactive menu (tasks 1-20)
-bash scripts/replicate_all.sh all   # Run all evaluation & benchmark tasks (1, 3-11, 14, 18-20)
+bash scripts/replicate_all.sh       # Interactive menu (tasks 1-21)
+bash scripts/replicate_all.sh all   # Run all evaluation & benchmark tasks (1, 3-11, 14, 18-21)
 ```
 
 Direct commands for the revision experiments:
 - **Recompute 60-Epoch 3-Seed Tables & Statistical Tests (CPU, zero GPU/dataset needed):** `python scripts/recompute_final60_stats.py --from-paired`
-- **Verify Exploratory 2×2 Component Ablation & 3-Seed `ShuffleNetV2 + KD` Contrasts (CPU, zero GPU/dataset needed):** `python scripts/recompute_round2_comparisons.py`
+- **Verify Complete 12-Run `2×2` Component Factorial, 3-Seed Cell B/C ONNX INT8, & `ShuffleNetV2 + KD` Contrasts (CPU, zero GPU/dataset needed):** `python scripts/recompute_round2_comparisons.py`
 - **Verify Paired Case-Clustered Transfer CIs & Kather Patient-Level Results (CPU, zero GPU/dataset needed):** `python scripts/recompute_cluster_bootstrap.py`
 - **Verify 3-Seed ONNX INT8, Untouched `TSR-CRC Test-set2`, 15-Ep Kather Scratch, & `C = 47` Tables (CPU, zero GPU/dataset needed):** `python scripts/recompute_final_round2_tables.py`
 - **Run Frozen Untouched `TSR-CRC Test-set2` CPU Inference (requires `data/TSR-CRC-Test-set2`):** `python scripts/eval_tsr_crc_frozen.py`
 - **Run 15-Ep Kather MSI/MSS Multi-Seed Scratch & `Plain CNN (C = 47)` Control:** `python scripts/run_kather_15ep_scratch.py --config configs/kather_scratch_15ep_seed42.yaml`, `python scripts/run_kather_multiseed.py --seeds 43 44`, `python scripts/run_plain_c47_control.py`, and `python scripts/eval_plain_c47_post.py`
 - **Verify Frozen Final-60 `CRC-5000` & `STARC-9` External Metrics from Raw Predictions (CPU, zero GPU/dataset needed):** `python results/revision_eval_30min/verify_from_raw_predictions.py` (`CRC-5000`: `72.06% ± 0.96%`, `STARC-9` aligned 8-class: `57.00% ± 1.55%`)
 - **Final 60-Epoch MedLite-CRC KD (Seeds 43 & 44):** `python scripts/run_medlite_final60.py`
-- **Controlled KD Ablations & Matched `ShuffleNetV2 + KD` (`Seeds 42–44` / Exploratory `Cells B–C` Seed 42):** `python scripts/run_controlled_kd.py --configs configs/kd_seblock_seed*.yaml configs/kd_coord_seed*.yaml configs/kd_width_only_seed*.yaml configs/kd_shufflenetv2_seed*.yaml configs/kd_cellB_stainnorm_seed42.yaml configs/kd_cellC_multiscale_seed42.yaml`
+- **Controlled KD Ablations, Complete `2×2` Factorial (`Cells B/C` Seeds `42–44`), & Matched `ShuffleNetV2 + KD`:** `python scripts/run_controlled_kd.py --configs configs/kd_seblock_seed*.yaml configs/kd_coord_seed*.yaml configs/kd_width_only_seed*.yaml configs/kd_shufflenetv2_seed*.yaml configs/kd_cellB_stainnorm_seed*.yaml configs/kd_cellC_multiscale_seed*.yaml`
 - **ONNX Runtime FP32 & Static INT8 Benchmark (8 Models):** `python scripts/benchmark_onnx_int8.py --config configs/onnx_int8_benchmark.yaml --save_csv`
 - **Masking Sensitivity Sweep:** `python scripts/evaluate_masking_sweep.py --config configs/masking_eval.yaml`
 - **Grouped-Split Transfer Retraining (fixed HGD):** `python scripts/train_grouped_transfer.py --configs configs/grouped_crc5000.yaml configs/grouped_ebhi.yaml configs/grouped_hgd_fixed.yaml`
@@ -180,9 +186,12 @@ CRC_Classification/
 │   ├── onnx_benchmark.csv
 │   ├── onnx_cpu_peak_memory.csv
 │   ├── onnx_int8_3seed_results.csv
+│   ├── onnx_int8_cellB_3seed_results.csv
+│   ├── onnx_int8_cellC_3seed_results.csv
 │   ├── masking_sensitivity.csv
 │   ├── component_ablation_results.csv
 │   ├── component_ablation_stats.json
+│   ├── factorial_ablation_final.csv
 │   ├── matched_baseline_results.csv
 │   ├── matched_baseline_stats.json
 │   ├── tsr_crc_class_mapping.csv
